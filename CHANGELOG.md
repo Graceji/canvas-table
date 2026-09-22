@@ -129,3 +129,11 @@
 
 - [group header] 修复开启一级表头时，鼠标悬浮在一级表头左侧边框附近触发局部重绘，空分组区域被清空导致左侧层级/索引区域出现遮挡的问题
 - [overlay] 修复 React 18 自动批处理下，筛选行/批量编辑通过 Tab 连续切换编辑格时 overlay editor 可能被复用，导致下一格带入上一格输入值且后续 Tab 被忽略的问题；每次打开新的 overlay editor 时会创建独立编辑会话并重置内部临时状态
+
+# 1.3.5-beta.4
+
+- [checkbox] 对齐外部自定义 checkbox 默认规格：外框尺寸调整为 14px、默认圆角为 1px，半选内方块尺寸调整为 8.75px、默认圆角为 1px
+- [theme] 新增 `checkboxBorderRadius` 和 `checkboxIndeterminateInnerBorderRadius`，支持通过 `theme`、`rowMarkers.theme` 和 `rowMarkers.headerTheme` 配置 checkbox 圆角；外框圆角兼容原有 `roundingRadius` 配置
+- [markerCell] 修复 checkbox 功能项的 `size` 未用于实际绘制，以及索引列表头 `headerTheme.checkboxMaxSize` 覆盖不生效的问题
+- [docs] 补充 checkbox 样式配置、外部颜色 token 映射和旧版外观兼容说明
+- [test] 更新半选 checkbox 绘制回归测试，覆盖自定义尺寸、内外圆角及 hover 状态的颜色

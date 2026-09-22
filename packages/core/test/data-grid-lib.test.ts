@@ -464,7 +464,7 @@ describe("drawCheckbox", () => {
         expect(cssStyle).not.toHaveProperty("--gdg-checkbox-indeterminate-inner-size");
     });
 
-    it("uses theme token for indeterminate inner size", () => {
+    it("uses checkbox theme tokens for indeterminate size and corner radii", () => {
         const mockCtx: Mocked<CanvasRenderingContext2D> = {
             beginPath: vi.fn(),
             fill: vi.fn(),
@@ -472,11 +472,19 @@ describe("drawCheckbox", () => {
             moveTo: vi.fn(),
             arcTo: vi.fn(),
         } as any;
-        const theme = mergeAndRealizeTheme(getDataEditorTheme(), { checkboxIndeterminateInnerSize: 7 });
+        const theme = mergeAndRealizeTheme(getDataEditorTheme(), {
+            roundingRadius: 5,
+            checkboxBorderRadius: 2,
+            checkboxIndeterminateInnerSize: 7,
+            checkboxIndeterminateInnerBorderRadius: 0.5,
+        });
 
         drawCheckbox(mockCtx, theme, BooleanIndeterminate, 10, 20, 40, 34, false, undefined, undefined, 16);
 
-        expect(mockCtx.fillRect).toHaveBeenCalledWith(26.5, 33.5, 7, 7);
+        expect(mockCtx.arcTo.mock.calls.slice(0, 4).map(call => call[4])).toEqual([2, 2, 2, 2]);
+        expect(mockCtx.moveTo).toHaveBeenLastCalledWith(27, 33.5);
+        expect(mockCtx.arcTo).toHaveBeenNthCalledWith(5, 33.5, 33.5, 33.5, 34, 0.5);
+        expect(mockCtx.arcTo.mock.calls.slice(4).map(call => call[4])).toEqual([0.5, 0.5, 0.5, 0.5]);
     });
 
     it("keeps indeterminate hover visually distinct from unchecked hover", () => {
@@ -498,6 +506,7 @@ describe("drawCheckbox", () => {
         drawCheckbox(mockCtx, theme, BooleanIndeterminate, 10, 20, 40, 34, false, 20, 17, 16);
 
         expect(fillStyles).toEqual([theme.checkboxBg, theme.checkboxActiveBg]);
-        expect(mockCtx.fillRect).toHaveBeenCalledWith(26, 33, 8, 8);
+        expect(mockCtx.moveTo).toHaveBeenLastCalledWith(26.625, 32.625);
+        expect(mockCtx.arcTo).toHaveBeenNthCalledWith(5, 34.375, 32.625, 34.375, 33.625, 1);
     });
 });

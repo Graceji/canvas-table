@@ -21,7 +21,7 @@ export function drawCheckbox(
     border: boolean = false
 ) {
     const centerY = Math.floor(y + height / 2);
-    const rectBordRadius = style === "circle" ? 10_000 : theme.roundingRadius ?? 2;
+    const rectBordRadius = style === "circle" ? 10_000 : (theme.checkboxBorderRadius ?? theme.roundingRadius ?? 1);
     let checkBoxWidth = getSquareWidth(maxSize ?? theme.checkboxMaxSize, height, theme.cellVerticalPadding);
     let checkBoxHalfWidth = checkBoxWidth / 2;
     const posX = getSquareXPosFromAlign(alignment, x, width, theme.cellHorizontalPadding, checkBoxWidth);
@@ -107,26 +107,20 @@ export function drawCheckbox(
             ctx.fillStyle = theme.checkboxBg;
             ctx.fill();
 
-            if (style === "circle") {
-                checkBoxHalfWidth *= 0.8;
-                checkBoxWidth *= 0.8;
-            }
-
             const innerSize = theme.checkboxIndeterminateInnerSize;
             const innerSizeHalf = innerSize / 2;
 
             ctx.beginPath();
+            roundedRect(
+                ctx,
+                posX - innerSizeHalf,
+                centerY - innerSizeHalf,
+                innerSize,
+                innerSize,
+                theme.checkboxIndeterminateInnerBorderRadius ?? 1
+            );
             ctx.fillStyle = theme.checkboxActiveBg;
-            ctx.fillRect(posX - innerSizeHalf, centerY - innerSizeHalf, innerSize, innerSize);
             ctx.fill();
-
-            // 原来是横线
-            // ctx.moveTo(posX - checkBoxWidth / 3, centerY);
-            // ctx.lineTo(posX + checkBoxWidth / 3, centerY);
-            // ctx.strokeStyle = theme.bgCell;
-            // ctx.lineCap = "round";
-            // ctx.lineWidth = 1.9;
-            // ctx.stroke();
 
             break;
         }

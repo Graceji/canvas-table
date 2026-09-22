@@ -316,7 +316,7 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                         false, // 源码为true
                         hoverX,
                         hoverY,
-                        theme.checkboxMaxSize,
+                        size ?? theme.checkboxMaxSize,
                         "left", // 源码为center
                         checkboxStyle
                     );

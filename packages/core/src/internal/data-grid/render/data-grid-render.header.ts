@@ -699,7 +699,7 @@ function drawHeaderInner(
             false,
             undefined,
             undefined,
-            theme.checkboxMaxSize,
+            markerTheme.checkboxMaxSize,
             "center",
             c.rowMarker
         );

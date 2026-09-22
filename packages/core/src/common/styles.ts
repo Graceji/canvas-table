@@ -113,8 +113,14 @@ export interface Theme {
     editorFontSize: string;
     lineWidth: number;
     lineHeight: number;
+    /** checkbox 最大宽高，单位为 px，默认 14 */
     checkboxMaxSize: number;
+    /** 方形 checkbox 的外框圆角，优先使用此配置，其次使用 roundingRadius，默认 1 */
+    checkboxBorderRadius?: number;
+    /** 半选 checkbox 的内部方块宽高，单位为 px，默认 8.75 */
     checkboxIndeterminateInnerSize: number;
+    /** 半选 checkbox 的内部方块圆角，单位为 px，默认 1 */
+    checkboxIndeterminateInnerBorderRadius?: number;
 
     resizeIndicatorColor?: string;
     horizontalBorderColor?: string;
@@ -212,8 +218,8 @@ const dataEditorBaseTheme: Theme = {
         "Inter, Roboto, -apple-system, BlinkMacSystemFont, avenir next, avenir, segoe ui, helvetica neue, helvetica, Ubuntu, noto, arial, sans-serif",
     editorFontSize: "13px",
     lineHeight: 1.4, //unitless scaler depends on your font
-    checkboxMaxSize: 18,
-    checkboxIndeterminateInnerSize: 7,
+    checkboxMaxSize: 14,
+    checkboxIndeterminateInnerSize: 8.75,
     markLine: "#313139",
     groupIconColor: "#fff",
     groupHeaderIconColor: "#fff",
