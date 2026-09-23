@@ -1,0 +1,1026 @@
+// Vitest Snapshot v1, https://vitest.dev/guide/snapshot.html
+
+exports[`legacy geometry compatibility > grid lines and border callbacks with 0 left columns 1`] = `
+{
+  "borders": [
+    [
+      1,
+    ],
+    [
+      2,
+    ],
+    [
+      3,
+    ],
+    [
+      4,
+    ],
+  ],
+  "line": [
+    [
+      181.5,
+      160,
+    ],
+    [
+      381.5,
+      160,
+    ],
+    [
+      81.5,
+      91.5,
+    ],
+    [
+      81.5,
+      123.5,
+    ],
+    [
+      181.5,
+      91.5,
+    ],
+    [
+      181.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+    [
+      481.5,
+      91.5,
+    ],
+    [
+      481.5,
+      123.5,
+    ],
+  ],
+  "move": [
+    [
+      181.5,
+      30,
+    ],
+    [
+      381.5,
+      30,
+    ],
+    [
+      0.5,
+      91.5,
+    ],
+    [
+      0.5,
+      123.5,
+    ],
+    [
+      81.5,
+      91.5,
+    ],
+    [
+      81.5,
+      123.5,
+    ],
+    [
+      181.5,
+      91.5,
+    ],
+    [
+      181.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+  ],
+}
+`;
+
+exports[`legacy geometry compatibility > grid lines and border callbacks with 1 left columns 1`] = `
+{
+  "borders": [
+    [
+      1,
+    ],
+    [
+      2,
+    ],
+    [
+      3,
+    ],
+    [
+      4,
+    ],
+  ],
+  "line": [
+    [
+      181.5,
+      160,
+    ],
+    [
+      381.5,
+      160,
+    ],
+    [
+      100.5,
+      91.5,
+    ],
+    [
+      100.5,
+      123.5,
+    ],
+    [
+      181.5,
+      91.5,
+    ],
+    [
+      181.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+    [
+      481.5,
+      91.5,
+    ],
+    [
+      481.5,
+      123.5,
+    ],
+  ],
+  "move": [
+    [
+      181.5,
+      30,
+    ],
+    [
+      381.5,
+      30,
+    ],
+    [
+      0.5,
+      91.5,
+    ],
+    [
+      0.5,
+      123.5,
+    ],
+    [
+      100.5,
+      91.5,
+    ],
+    [
+      100.5,
+      123.5,
+    ],
+    [
+      181.5,
+      91.5,
+    ],
+    [
+      181.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+  ],
+}
+`;
+
+exports[`legacy geometry compatibility > grid lines and border callbacks with 2 left columns 1`] = `
+{
+  "borders": [
+    [
+      1,
+    ],
+    [
+      2,
+    ],
+    [
+      3,
+    ],
+    [
+      4,
+    ],
+  ],
+  "line": [
+    [
+      200.5,
+      160,
+    ],
+    [
+      381.5,
+      160,
+    ],
+    [
+      100.5,
+      91.5,
+    ],
+    [
+      100.5,
+      123.5,
+    ],
+    [
+      200.5,
+      91.5,
+    ],
+    [
+      200.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+    [
+      481.5,
+      91.5,
+    ],
+    [
+      481.5,
+      123.5,
+    ],
+  ],
+  "move": [
+    [
+      200.5,
+      30,
+    ],
+    [
+      381.5,
+      30,
+    ],
+    [
+      0.5,
+      91.5,
+    ],
+    [
+      0.5,
+      123.5,
+    ],
+    [
+      100.5,
+      91.5,
+    ],
+    [
+      100.5,
+      123.5,
+    ],
+    [
+      200.5,
+      91.5,
+    ],
+    [
+      200.5,
+      123.5,
+    ],
+    [
+      281.5,
+      91.5,
+    ],
+    [
+      281.5,
+      123.5,
+    ],
+    [
+      381.5,
+      91.5,
+    ],
+    [
+      381.5,
+      123.5,
+    ],
+  ],
+}
+`;
+
+exports[`legacy geometry compatibility > merged cells and grouped bounds with 0 left columns 1`] = `
+[
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[null,null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[null,null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":0,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":200,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":1,\\"parts\\":[null,{\\"x\\":100,\\"y\\":36,\\"width\\":200,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":0,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":3,\\"parts\\":[null,{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":1,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":3,\\"parts\\":[null,{\\"x\\":0,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":2,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":5,\\"parts\\":[null,{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":181,\\"y\\":0,\\"width\\":269,\\"height\\":30}}",
+]
+`;
+
+exports[`legacy geometry compatibility > merged cells and grouped bounds with 1 left columns 1`] = `
+[
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":101,\\"height\\":30}}",
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":101,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":101,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":1,\\"parts\\":[{\\"x\\":100,\\"y\\":36,\\"width\\":200,\\"height\\":32},null],\\"group\\":{\\"x\\":100,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":101,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":3,\\"parts\\":[{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32},{\\"x\\":0,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":100,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":1,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":100,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":3,\\"parts\\":[null,{\\"x\\":0,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":100,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":2,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":100,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":5,\\"parts\\":[null,{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":281,\\"y\\":0,\\"width\\":169,\\"height\\":30}}",
+]
+`;
+
+exports[`legacy geometry compatibility > merged cells and grouped bounds with 2 left columns 1`] = `
+[
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[0,0],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":200,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[0,1],\\"col\\":1,\\"parts\\":[{\\"x\\":100,\\"y\\":36,\\"width\\":200,\\"height\\":32},null],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":0,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":200,\\"height\\":32},{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[0,3],\\"col\\":3,\\"parts\\":[{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32},{\\"x\\":100,\\"y\\":36,\\"width\\":200,\\"height\\":32}],\\"group\\":{\\"x\\":200,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":1,\\"parts\\":[{\\"x\\":200,\\"y\\":36,\\"width\\":100,\\"height\\":32},{\\"x\\":200,\\"y\\":36,\\"width\\":300,\\"height\\":32}],\\"group\\":{\\"x\\":0,\\"y\\":0,\\"width\\":201,\\"height\\":30}}",
+  "{\\"span\\":[1,3],\\"col\\":3,\\"parts\\":[{\\"x\\":0,\\"y\\":36,\\"width\\":300,\\"height\\":32},{\\"x\\":100,\\"y\\":36,\\"width\\":200,\\"height\\":32}],\\"group\\":{\\"x\\":200,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":2,\\"parts\\":[null,{\\"x\\":200,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":200,\\"y\\":0,\\"width\\":182,\\"height\\":30}}",
+  "{\\"span\\":[2,5],\\"col\\":5,\\"parts\\":[null,{\\"x\\":-100,\\"y\\":36,\\"width\\":400,\\"height\\":32}],\\"group\\":{\\"x\\":381,\\"y\\":0,\\"width\\":69,\\"height\\":30}}",
+]
+`;
+
+exports[`legacy geometry compatibility > virtualization and hit targets with 0 left columns 1`] = `
+[
+  "{\\"offset\\":0,\\"tx\\":0,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,3],\\"Group 0\\",0,0,400,30],[[4,4],\\"Group 1\\",400,0,50,30]],\\"hits\\":[0,0,0,0,0,1,1,4,4]}",
+  "{\\"offset\\":0,\\"tx\\":-19,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,3],\\"Group 0\\",0,0,381,30],[[4,4],\\"Group 1\\",381,0,69,30]],\\"hits\\":[0,0,0,1,1,2,2,4,4]}",
+  "{\\"offset\\":0,\\"tx\\":20,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,3],\\"Group 0\\",20,0,400,30],[[4,4],\\"Group 1\\",420,0,30,30]],\\"hits\\":[0,0,0,0,0,1,1,4,4]}",
+  "{\\"offset\\":2,\\"tx\\":0,\\"columns\\":[2,3,4,5,6],\\"groups\\":[[[2,3],\\"Group 0\\",0,0,200,30],[[4,6],\\"Group 1\\",200,0,250,30]],\\"hits\\":[2,2,2,2,2,3,3,6,6]}",
+  "{\\"offset\\":2,\\"tx\\":-19,\\"columns\\":[2,3,4,5,6],\\"groups\\":[[[2,3],\\"Group 0\\",0,0,181,30],[[4,6],\\"Group 1\\",181,0,269,30]],\\"hits\\":[2,2,2,3,3,4,4,6,6]}",
+  "{\\"offset\\":2,\\"tx\\":20,\\"columns\\":[2,3,4,5,6],\\"groups\\":[[[2,3],\\"Group 0\\",20,0,200,30],[[4,6],\\"Group 1\\",220,0,230,30]],\\"hits\\":[2,2,2,2,2,3,3,6,6]}",
+  "{\\"offset\\":8,\\"tx\\":0,\\"columns\\":[8,9,10,11],\\"groups\\":[[[8,11],\\"Group 2\\",0,0,400,30]],\\"hits\\":[8,8,8,8,8,9,9,-1,-1]}",
+  "{\\"offset\\":8,\\"tx\\":-19,\\"columns\\":[8,9,10,11],\\"groups\\":[[[8,11],\\"Group 2\\",0,0,381,30]],\\"hits\\":[8,8,8,9,9,10,10,-1,-1]}",
+  "{\\"offset\\":8,\\"tx\\":20,\\"columns\\":[8,9,10,11],\\"groups\\":[[[8,11],\\"Group 2\\",20,0,400,30]],\\"hits\\":[8,8,8,8,8,9,9,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":0,\\"columns\\":[],\\"groups\\":[],\\"hits\\":[-1,-1,-1,-1,-1,-1,-1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":-19,\\"columns\\":[],\\"groups\\":[],\\"hits\\":[-1,-1,-1,-1,-1,-1,-1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":20,\\"columns\\":[],\\"groups\\":[],\\"hits\\":[-1,-1,-1,-1,-1,-1,-1,-1,-1]}",
+]
+`;
+
+exports[`legacy geometry compatibility > virtualization and hit targets with 1 left columns 1`] = `
+[
+  "{\\"offset\\":0,\\"tx\\":0,\\"columns\\":[0,1,2,3],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[1,3],\\"Group 0\\",100,0,300,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":0,\\"tx\\":-19,\\"columns\\":[0,1,2,3],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[1,3],\\"Group 0\\",100,0,281,30]],\\"hits\\":[0,0,0,0,0,2,2,-1,-1]}",
+  "{\\"offset\\":0,\\"tx\\":20,\\"columns\\":[0,1,2,3],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[1,3],\\"Group 0\\",120,0,300,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":2,\\"tx\\":0,\\"columns\\":[0,2,3,4,5],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[2,3],\\"Group 0\\",100,0,200,30],[[4,5],\\"Group 1\\",300,0,150,30]],\\"hits\\":[0,0,0,0,0,2,2,5,5]}",
+  "{\\"offset\\":2,\\"tx\\":-19,\\"columns\\":[0,2,3,4,5],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[2,3],\\"Group 0\\",100,0,181,30],[[4,5],\\"Group 1\\",281,0,169,30]],\\"hits\\":[0,0,0,0,0,3,3,5,5]}",
+  "{\\"offset\\":2,\\"tx\\":20,\\"columns\\":[0,2,3,4,5],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[2,3],\\"Group 0\\",120,0,200,30],[[4,5],\\"Group 1\\",320,0,130,30]],\\"hits\\":[0,0,0,0,0,2,2,5,5]}",
+  "{\\"offset\\":8,\\"tx\\":0,\\"columns\\":[0,8,9,10,11],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[8,11],\\"Group 2\\",100,0,350,30]],\\"hits\\":[0,0,0,0,0,8,8,11,11]}",
+  "{\\"offset\\":8,\\"tx\\":-19,\\"columns\\":[0,8,9,10,11],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[8,11],\\"Group 2\\",100,0,350,30]],\\"hits\\":[0,0,0,0,0,9,9,11,11]}",
+  "{\\"offset\\":8,\\"tx\\":20,\\"columns\\":[0,8,9,10,11],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30],[[8,11],\\"Group 2\\",120,0,330,30]],\\"hits\\":[0,0,0,0,0,8,8,11,11]}",
+  "{\\"offset\\":12,\\"tx\\":0,\\"columns\\":[0],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30]],\\"hits\\":[0,0,0,0,0,-1,-1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":-19,\\"columns\\":[0],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30]],\\"hits\\":[0,0,0,0,0,-1,-1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":20,\\"columns\\":[0],\\"groups\\":[[[0,0],\\"Group 0\\",0,0,100,30]],\\"hits\\":[0,0,0,0,0,-1,-1,-1,-1]}",
+]
+`;
+
+exports[`legacy geometry compatibility > virtualization and hit targets with 2 left columns 1`] = `
+[
+  "{\\"offset\\":0,\\"tx\\":0,\\"columns\\":[0,1,2],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,2],\\"Group 0\\",200,0,100,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":0,\\"tx\\":-19,\\"columns\\":[0,1,2],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,2],\\"Group 0\\",200,0,81,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":0,\\"tx\\":20,\\"columns\\":[0,1,2],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,2],\\"Group 0\\",220,0,100,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":2,\\"tx\\":0,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,3],\\"Group 0\\",200,0,200,30],[[4,4],\\"Group 1\\",400,0,50,30]],\\"hits\\":[0,0,0,0,0,1,1,4,4]}",
+  "{\\"offset\\":2,\\"tx\\":-19,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,3],\\"Group 0\\",200,0,181,30],[[4,4],\\"Group 1\\",381,0,69,30]],\\"hits\\":[0,0,0,0,0,1,1,4,4]}",
+  "{\\"offset\\":2,\\"tx\\":20,\\"columns\\":[0,1,2,3,4],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[2,3],\\"Group 0\\",220,0,200,30],[[4,4],\\"Group 1\\",420,0,30,30]],\\"hits\\":[0,0,0,0,0,1,1,4,4]}",
+  "{\\"offset\\":8,\\"tx\\":0,\\"columns\\":[0,1,8,9,10],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[8,10],\\"Group 2\\",200,0,250,30]],\\"hits\\":[0,0,0,0,0,1,1,10,10]}",
+  "{\\"offset\\":8,\\"tx\\":-19,\\"columns\\":[0,1,8,9,10],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[8,10],\\"Group 2\\",200,0,250,30]],\\"hits\\":[0,0,0,0,0,1,1,10,10]}",
+  "{\\"offset\\":8,\\"tx\\":20,\\"columns\\":[0,1,8,9,10],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30],[[8,10],\\"Group 2\\",220,0,230,30]],\\"hits\\":[0,0,0,0,0,1,1,10,10]}",
+  "{\\"offset\\":12,\\"tx\\":0,\\"columns\\":[0,1],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":-19,\\"columns\\":[0,1],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+  "{\\"offset\\":12,\\"tx\\":20,\\"columns\\":[0,1],\\"groups\\":[[[0,1],\\"Group 0\\",0,0,200,30]],\\"hits\\":[0,0,0,0,0,1,1,-1,-1]}",
+]
+`;
+
+exports[`legacy interactions with right count 0 > column resize preserves edge tolerance at offset -3 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count 0 > column resize preserves edge tolerance at offset 0 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count 0 > column resize preserves edge tolerance at offset 3 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count 0 > editor location after horizontal scrolling is unchanged 1`] = `
+[
+  {
+    "height": 33,
+    "width": 101,
+    "x": 227,
+    "y": 36,
+  },
+]
+`;
+
+exports[`legacy interactions with right count 0 > filter headers and vertical merges preserve coordinates 1`] = `
+{
+  "cell": {
+    "height": 97,
+    "width": 101,
+    "x": 230,
+    "y": 66,
+  },
+  "group": {
+    "height": 32,
+    "width": 900,
+    "x": 100,
+    "y": 0,
+  },
+}
+`;
+
+exports[`legacy interactions with right count 0 > scroll, visible regions, bounds and image cache with 0 left columns 1`] = `
+[
+  "{\\"x\\":0,\\"visible\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":1100,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":11,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":173,\\"visible\\":[{\\"x\\":1,\\"y\\":2,\\"width\\":11,\\"height\\":32,\\"tx\\":-73,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":1,\\"y\\":99,\\"width\\":11,\\"height\\":1}]}},-73,0,{\\"freezeRegions\\":[{\\"x\\":1,\\"y\\":99,\\"width\\":11,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-173,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":27,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":927,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":1,\\"y\\":2,\\"width\\":11,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":200,\\"visible\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":900,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":1600,\\"visible\\":[{\\"x\\":12,\\"y\\":2,\\"width\\":0,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-1100,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":-900,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":11,\\"y\\":2,\\"width\\":1,\\"height\\":30},0,[100,99]]}",
+]
+`;
+
+exports[`legacy interactions with right count 0 > scroll, visible regions, bounds and image cache with 2 left columns 1`] = `
+[
+  "{\\"x\\":0,\\"visible\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":1100,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":11,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":173,\\"visible\\":[{\\"x\\":3,\\"y\\":2,\\"width\\":9,\\"height\\":32,\\"tx\\":-73,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":3,\\"y\\":99,\\"width\\":9,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},-73,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":3,\\"y\\":99,\\"width\\":9,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":27,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":927,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":3,\\"y\\":2,\\"width\\":11,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":200,\\"visible\\":[{\\"x\\":4,\\"y\\":2,\\"width\\":8,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":4,\\"y\\":99,\\"width\\":8,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":4,\\"y\\":99,\\"width\\":8,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":900,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":4,\\"y\\":2,\\"width\\":10,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":1600,\\"visible\\":[{\\"x\\":12,\\"y\\":2,\\"width\\":0,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":-700,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":11,\\"y\\":2,\\"width\\":3,\\"height\\":30},2,[100,99]]}",
+]
+`;
+
+exports[`legacy interactions with right count 0 > scrollTo retains frozen row and column semantics 1`] = `
+[
+  [
+    {
+      "behavior": "auto",
+      "left": 173,
+      "top": 97,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 100,
+      "top": 64,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 201,
+      "top": 64,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 73,
+      "top": 64,
+    },
+  ],
+]
+`;
+
+exports[`legacy interactions with right count 0 > selection, keyboard, delete and context menu retain logical indices 1`] = `
+{
+  "edited": [
+    [
+      [
+        4,
+        3,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "4:3",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        4,
+        4,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "4:4",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        5,
+        3,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "5:3",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        5,
+        4,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "5:4",
+        "kind": "text",
+      },
+      undefined,
+    ],
+  ],
+  "menu": [
+    [
+      [
+        4,
+        3,
+      ],
+      {
+        "height": 33,
+        "width": 101,
+        "x": 227,
+        "y": 68,
+      },
+    ],
+  ],
+  "selection": [
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 1,
+        "width": 1,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 1,
+        "width": 2,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 2,
+        "width": 2,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+  ],
+}
+`;
+
+exports[`legacy interactions with right count undefined > column resize preserves edge tolerance at offset -3 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count undefined > column resize preserves edge tolerance at offset 0 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count undefined > column resize preserves edge tolerance at offset 3 1`] = `
+{
+  "end": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+  "resize": [
+    [
+      {
+        "id": "c2",
+        "resizable": true,
+        "title": "Column 2",
+        "width": 100,
+      },
+      130,
+      2,
+      130,
+    ],
+  ],
+}
+`;
+
+exports[`legacy interactions with right count undefined > editor location after horizontal scrolling is unchanged 1`] = `
+[
+  {
+    "height": 33,
+    "width": 101,
+    "x": 227,
+    "y": 36,
+  },
+]
+`;
+
+exports[`legacy interactions with right count undefined > filter headers and vertical merges preserve coordinates 1`] = `
+{
+  "cell": {
+    "height": 97,
+    "width": 101,
+    "x": 230,
+    "y": 66,
+  },
+  "group": {
+    "height": 32,
+    "width": 900,
+    "x": 100,
+    "y": 0,
+  },
+}
+`;
+
+exports[`legacy interactions with right count undefined > scroll, visible regions, bounds and image cache with 0 left columns 1`] = `
+[
+  "{\\"x\\":0,\\"visible\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":1100,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":11,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":173,\\"visible\\":[{\\"x\\":1,\\"y\\":2,\\"width\\":11,\\"height\\":32,\\"tx\\":-73,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":1,\\"y\\":99,\\"width\\":11,\\"height\\":1}]}},-73,0,{\\"freezeRegions\\":[{\\"x\\":1,\\"y\\":99,\\"width\\":11,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-173,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":27,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":927,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":1,\\"y\\":2,\\"width\\":11,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":200,\\"visible\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":900,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":30},0,[100,99]]}",
+  "{\\"x\\":1600,\\"visible\\":[{\\"x\\":12,\\"y\\":2,\\"width\\":0,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegions\\":[{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1}]}},0,0,{\\"freezeRegions\\":[{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":-1100,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":-900,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":11,\\"y\\":2,\\"width\\":1,\\"height\\":30},0,[100,99]]}",
+]
+`;
+
+exports[`legacy interactions with right count undefined > scroll, visible regions, bounds and image cache with 2 left columns 1`] = `
+[
+  "{\\"x\\":0,\\"visible\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":10,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":2,\\"y\\":99,\\"width\\":10,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":1100,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":2,\\"y\\":2,\\"width\\":11,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":173,\\"visible\\":[{\\"x\\":3,\\"y\\":2,\\"width\\":9,\\"height\\":32,\\"tx\\":-73,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":3,\\"y\\":99,\\"width\\":9,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},-73,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":3,\\"y\\":99,\\"width\\":9,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":27,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":927,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":3,\\"y\\":2,\\"width\\":11,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":200,\\"visible\\":[{\\"x\\":4,\\"y\\":2,\\"width\\":8,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":4,\\"y\\":99,\\"width\\":8,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":4,\\"y\\":99,\\"width\\":8,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":900,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":4,\\"y\\":2,\\"width\\":10,\\"height\\":30},2,[100,99]]}",
+  "{\\"x\\":1600,\\"visible\\":[{\\"x\\":12,\\"y\\":2,\\"width\\":0,\\"height\\":32,\\"tx\\":0,\\"ty\\":0,\\"extras\\":{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}},0,0,{\\"freezeRegion\\":{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},\\"freezeRegions\\":[{\\"x\\":0,\\"y\\":2,\\"width\\":2,\\"height\\":32},{\\"x\\":12,\\"y\\":99,\\"width\\":0,\\"height\\":1},{\\"x\\":0,\\"y\\":99,\\"width\\":2,\\"height\\":1}]}],\\"bounds\\":[{\\"x\\":0,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":-700,\\"y\\":936,\\"width\\":101,\\"height\\":33},{\\"x\\":200,\\"y\\":936,\\"width\\":101,\\"height\\":33}],\\"cache\\":[{\\"x\\":11,\\"y\\":2,\\"width\\":3,\\"height\\":30},2,[100,99]]}",
+]
+`;
+
+exports[`legacy interactions with right count undefined > scrollTo retains frozen row and column semantics 1`] = `
+[
+  [
+    {
+      "behavior": "auto",
+      "left": 173,
+      "top": 97,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 100,
+      "top": 64,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 201,
+      "top": 64,
+    },
+  ],
+  [
+    {
+      "behavior": "auto",
+      "left": 73,
+      "top": 64,
+    },
+  ],
+]
+`;
+
+exports[`legacy interactions with right count undefined > selection, keyboard, delete and context menu retain logical indices 1`] = `
+{
+  "edited": [
+    [
+      [
+        4,
+        3,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "4:3",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        4,
+        4,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "4:4",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        5,
+        3,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "5:3",
+        "kind": "text",
+      },
+      undefined,
+    ],
+    [
+      [
+        5,
+        4,
+      ],
+      {
+        "allowOverlay": true,
+        "data": "",
+        "displayData": "5:4",
+        "kind": "text",
+      },
+      undefined,
+    ],
+  ],
+  "menu": [
+    [
+      [
+        4,
+        3,
+      ],
+      {
+        "height": 33,
+        "width": 101,
+        "x": 227,
+        "y": 68,
+      },
+    ],
+  ],
+  "selection": [
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 1,
+        "width": 1,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 1,
+        "width": 2,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+    {
+      "cell": [
+        4,
+        3,
+      ],
+      "range": {
+        "height": 2,
+        "width": 2,
+        "x": 4,
+        "y": 3,
+      },
+      "rangeStack": [],
+    },
+  ],
+}
+`;

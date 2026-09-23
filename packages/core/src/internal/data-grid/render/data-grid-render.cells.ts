@@ -283,7 +283,8 @@ export function drawCells(
 
             const colDrawX = drawX + diff;
             const colDrawY = totalHeaderHeight + 1;
-            const colWidth = c.width - diff;
+            const colWidth = Math.min(c.width - diff, (c.clipRight ?? Number.POSITIVE_INFINITY) - colDrawX);
+            if (c.clipRight !== undefined && colWidth <= 0) return;
             const colHeight = height - totalHeaderHeight - 1;
             if (drawRegions.length > 0) {
                 let found = false;
@@ -376,12 +377,12 @@ export function drawCells(
                     let skipContents = false;
                     if (cell.span !== undefined) {
                         const [startCol, endCol] = cell.span;
-                        const spanKey = `${row},${startCol},${endCol},${c.sticky}`; //alloc
+                        const spanKey = `${row},${startCol},${endCol},${c.sticky},${c.stickyRight === true}`; // 此处会分配字符串
                         if (handledSpans === undefined) handledSpans = new Set();
                         if (!handledSpans.has(spanKey)) {
                             const areas = getSpanBounds(cell.span, drawX, drawY, c.width, rh, c, allColumns);
-                            const area = c.sticky ? areas[0] : areas[1];
-                            if (!c.sticky && areas[0] !== undefined) {
+                            const area = c.sticky ? areas[0] : c.stickyRight === true ? areas[2] : areas[1];
+                            if (!c.sticky && c.stickyRight !== true && areas[0] !== undefined) {
                                 skipContents = true;
                             }
                             if (area !== undefined) {
@@ -393,14 +394,18 @@ export function drawCells(
                                 ctx.save();
                                 ctx.beginPath();
                                 const d = Math.max(0, clipX - area.x);
-                                ctx.rect(area.x + d, drawY, area.width - d, rh);
+                                const spanWidth =
+                                    c.clipRight === undefined
+                                        ? area.width - d
+                                        : Math.max(0, Math.min(area.width - d, c.clipRight - area.x - d));
+                                ctx.rect(area.x + d, drawY, spanWidth, rh);
                                 if (result === undefined) {
                                     result = [];
                                 }
                                 result.push({
                                     x: area.x + d,
                                     y: drawY,
-                                    width: area.width - d,
+                                    width: spanWidth,
                                     height: rh,
                                 });
                                 ctx.clip();
@@ -620,7 +625,12 @@ export function drawCells(
                                 const activeClip = {
                                     x: drawingSpan ? cellX + spanClipOffset : colDrawX,
                                     y: deferredSourceClip.y,
-                                    width: drawingSpan ? cellWidth - spanClipOffset : colWidth,
+                                    width: drawingSpan
+                                        ? Math.min(
+                                              cellWidth - spanClipOffset,
+                                              (c.clipRight ?? Number.POSITIVE_INFINITY) - cellX - spanClipOffset
+                                          )
+                                        : colWidth,
                                     height: deferredSourceClip.height,
                                 };
                                 deferredClip = intersectRectangle(deferredSourceClip, activeClip);

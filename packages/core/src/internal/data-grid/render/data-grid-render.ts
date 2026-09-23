@@ -4,6 +4,7 @@ import { type Rectangle } from "../data-grid-types.js";
 import { CellSet } from "../cell-set.js";
 import {
     getEffectiveColumns,
+    getTrailingStickyStart,
     type MappedGridColumn,
     rectBottomRight,
     getEffectiveCurrentRange,
@@ -69,7 +70,7 @@ function clipHeaderDamage(
             const diff = Math.max(0, clipX - drawX);
 
             const finalX = drawX + diff + 1;
-            const finalWidth = c.width - diff - 1;
+            const finalWidth = Math.min(c.width - diff - 1, (c.clipRight ?? Number.POSITIVE_INFINITY) - finalX);
             if (damage.has([c.sourceIndex, -1]) || damage.has([c.sourceIndex, -3])) {
                 ctx.rect(
                     finalX,
@@ -403,40 +404,74 @@ export function drawGrid(arg: DrawGridArg, lastArg: DrawGridArg | undefined) {
 
     // handle damage updates by directly drawing to the target to avoid large blits
     if (damage !== undefined) {
-        const viewRegionWidth = effectiveCols[effectiveCols.length - 1].sourceIndex + 1;
-        const damageInView = damage.hasItemInRegion([
-            {
-                x: cellXOffset,
-                y: -3,
-                width: viewRegionWidth,
-                height: 3,
-            },
-            {
-                x: cellXOffset,
-                y: cellYOffset,
-                width: viewRegionWidth,
-                height: 300,
-            },
-            {
-                x: 0,
-                y: cellYOffset,
-                width: freezeColumns,
-                height: 300,
-            },
-            {
-                x: 0,
-                y: -3,
-                width: freezeColumns,
-                height: 3,
-            },
-            {
-                x: cellXOffset,
-                y: rows - freezeTrailingRows,
-                width: viewRegionWidth,
-                height: freezeTrailingRows,
-                when: freezeTrailingRows > 0,
-            },
-        ]);
+        let damageInView: boolean;
+        if (getTrailingStickyStart(mappedColumns) === mappedColumns.length) {
+            const viewRegionWidth = effectiveCols[effectiveCols.length - 1].sourceIndex + 1;
+            damageInView = damage.hasItemInRegion([
+                {
+                    x: cellXOffset,
+                    y: -3,
+                    width: viewRegionWidth,
+                    height: 3,
+                },
+                {
+                    x: cellXOffset,
+                    y: cellYOffset,
+                    width: viewRegionWidth,
+                    height: 300,
+                },
+                {
+                    x: 0,
+                    y: cellYOffset,
+                    width: freezeColumns,
+                    height: 300,
+                },
+                {
+                    x: 0,
+                    y: -3,
+                    width: freezeColumns,
+                    height: 3,
+                },
+                {
+                    x: cellXOffset,
+                    y: rows - freezeTrailingRows,
+                    width: viewRegionWidth,
+                    height: freezeTrailingRows,
+                    when: freezeTrailingRows > 0,
+                },
+            ]);
+        } else {
+            const lastDamageRow = getLastRow(
+                effectiveCols,
+                height,
+                totalHeaderHeight,
+                translateX,
+                translateY,
+                cellYOffset,
+                rows,
+                getRowHeight,
+                freezeTrailingRows,
+                hasAppendRow
+            );
+            damageInView = damage.hasItemInRegion(
+                effectiveCols.flatMap(c => [
+                    { x: c.sourceIndex, y: -3, width: 1, height: 3 },
+                    {
+                        x: c.sourceIndex,
+                        y: cellYOffset,
+                        width: 1,
+                        height: Math.max(0, lastDamageRow - cellYOffset + 1),
+                    },
+                    {
+                        x: c.sourceIndex,
+                        y: rows - freezeTrailingRows,
+                        width: 1,
+                        height: freezeTrailingRows,
+                        when: freezeTrailingRows > 0,
+                    },
+                ])
+            );
+        }
 
         const doDamage = (ctx: CanvasRenderingContext2D) => {
             drawCells(
@@ -776,7 +811,7 @@ export function drawGrid(arg: DrawGridArg, lastArg: DrawGridArg | undefined) {
                 if (c.sourceIndex === resizeCol) {
                     drawColumnResizeOutline(
                         overlayCtx,
-                        x + c.width,
+                        c.stickyRight === true ? x : x + c.width,
                         0,
                         totalHeaderHeight + 1,
                         blend(theme.resizeIndicatorColor ?? theme.accentLight, theme.bgHeader)
@@ -784,7 +819,7 @@ export function drawGrid(arg: DrawGridArg, lastArg: DrawGridArg | undefined) {
                     if (resizeIndicator === "full") {
                         drawColumnResizeOutline(
                             targetCtx,
-                            x + c.width,
+                            c.stickyRight === true ? x : x + c.width,
                             totalHeaderHeight,
                             height,
                             blend(theme.resizeIndicatorColor ?? theme.accentLight, theme.bgCell)
@@ -815,16 +850,36 @@ export function drawGrid(arg: DrawGridArg, lastArg: DrawGridArg | undefined) {
             hasAppendRow
         );
 
-        imageLoader?.setWindow(
-            {
-                x: cellXOffset,
-                y: cellYOffset,
-                width: effectiveCols.length,
-                height: lastRowDrawn - cellYOffset,
-            },
-            freezeColumns,
-            Array.from({ length: freezeTrailingRows }, (_, i) => rows - 1 - i)
-        );
+        if (getTrailingStickyStart(mappedColumns) === mappedColumns.length) {
+            imageLoader?.setWindow(
+                {
+                    x: cellXOffset,
+                    y: cellYOffset,
+                    width: effectiveCols.length,
+                    height: lastRowDrawn - cellYOffset,
+                },
+                freezeColumns,
+                Array.from({ length: freezeTrailingRows }, (_, i) => rows - 1 - i)
+            );
+        } else {
+            imageLoader?.setWindow(
+                {
+                    x: cellXOffset,
+                    y: cellYOffset,
+                    width: Math.max(
+                        0,
+                        (effectiveCols.filter(c => !c.sticky && c.stickyRight !== true).at(-1)?.sourceIndex ??
+                            cellXOffset - 1) -
+                            cellXOffset +
+                            1
+                    ),
+                    height: lastRowDrawn - cellYOffset,
+                },
+                freezeColumns,
+                Array.from({ length: freezeTrailingRows }, (_, i) => rows - 1 - i),
+                [getTrailingStickyStart(mappedColumns), mappedColumns.length - getTrailingStickyStart(mappedColumns)]
+            );
+        }
 
         lastBlitData.current = {
             cellXOffset,

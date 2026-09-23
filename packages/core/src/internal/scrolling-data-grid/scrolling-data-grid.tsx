@@ -79,6 +79,8 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
         groupHeaderHeight,
         enableGroups,
         freezeColumns,
+        freezeTrailingColumns = 0,
+        freezeTrailingRows,
         experimental,
         nonGrowWidth,
         clientSize,
@@ -100,11 +102,20 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
     } = p;
     const { paddingRight, paddingBottom } = experimental ?? {};
 
-    const [clientWidth, clientHeight] = clientSize;
+    const [clientWidth, clientHeight, rightElWidth] = clientSize;
+    const gridWidth = Math.max(
+        0,
+        clientWidth - (freezeTrailingColumns > 0 && rightElementProps?.sticky === true ? rightElWidth : 0)
+    );
     const last = React.useRef<Rectangle | undefined>();
     const lastX = React.useRef<number | undefined>();
     const lastY = React.useRef<number | undefined>();
     const lastSize = React.useRef<readonly [number, number] | undefined>();
+    const lastFrozenLayout = React.useRef<string>();
+    const frozenLayout =
+        freezeTrailingColumns === 0
+            ? ""
+            : `${freezeColumns}:${freezeTrailingColumns}:${freezeTrailingRows}:${columns.length}:${rightElWidth}`;
 
     const width = nonGrowWidth + Math.max(0, overscrollX ?? 0);
 
@@ -140,25 +151,56 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
             stickyColWidth += columns[i].width;
         }
 
-        for (const c of columns) {
-            const cx = x - stickyColWidth;
-            if (args.x >= cx + c.width) {
-                x += c.width;
-                cellX++;
-                cellRight++;
-            } else if (args.x > cx) {
-                x += c.width;
-                if (smoothScrollX) {
-                    tx += cx - args.x;
-                } else {
+        if (freezeTrailingColumns === 0) {
+            for (const c of columns) {
+                const cx = x - stickyColWidth;
+                if (args.x >= cx + c.width) {
+                    x += c.width;
                     cellX++;
+                    cellRight++;
+                } else if (args.x > cx) {
+                    x += c.width;
+                    if (smoothScrollX) {
+                        tx += cx - args.x;
+                    } else {
+                        cellX++;
+                    }
+                    cellRight++;
+                } else if (args.x + args.width > cx) {
+                    x += c.width;
+                    cellRight++;
+                } else {
+                    break;
                 }
-                cellRight++;
-            } else if (args.x + args.width > cx) {
-                x += c.width;
-                cellRight++;
-            } else {
-                break;
+            }
+        } else {
+            const rightStart = columns.length - freezeTrailingColumns;
+            let trailingWidth = 0;
+            for (let i = rightStart; i < columns.length; i++) trailingWidth += columns[i].width;
+            const centerWidth = Math.max(
+                0,
+                args.width -
+                    stickyColWidth -
+                    trailingWidth -
+                    (rightElementProps?.sticky === true ? args.paddingRight : 0)
+            );
+            cellX = freezeColumns;
+            cellRight = freezeColumns;
+            for (let i = freezeColumns; i < rightStart; i++) {
+                const c = columns[i];
+                if (args.x >= x + c.width) {
+                    x += c.width;
+                    cellX++;
+                    cellRight++;
+                } else if (args.x > x) {
+                    if (smoothScrollX) tx += x - args.x;
+                    else cellX++;
+                    x += c.width;
+                    cellRight++;
+                } else if (args.x + centerWidth > x) {
+                    x += c.width;
+                    cellRight++;
+                } else break;
             }
         }
 
@@ -216,6 +258,7 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
 
         if (
             oldRect === undefined ||
+            lastFrozenLayout.current !== frozenLayout ||
             oldRect.y !== rect.y ||
             oldRect.x !== rect.x ||
             oldRect.height !== rect.height ||
@@ -239,11 +282,23 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
                 ty
             );
             last.current = rect;
+            lastFrozenLayout.current = frozenLayout;
             lastX.current = tx;
             lastY.current = ty;
             lastSize.current = [args.width, args.height];
         }
-    }, [columns, rowHeight, rows, onVisibleRegionChanged, freezeColumns, smoothScrollX, smoothScrollY]);
+    }, [
+        columns,
+        rowHeight,
+        rows,
+        onVisibleRegionChanged,
+        freezeColumns,
+        freezeTrailingColumns,
+        frozenLayout,
+        rightElementProps?.sticky,
+        smoothScrollX,
+        smoothScrollY,
+    ]);
 
     const onScrollUpdate = React.useCallback(
         (args: Rectangle & { paddingRight: number }) => {
@@ -272,12 +327,13 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
             paddingRight={paddingRight}
             rightElementProps={rightElementProps}
             update={onScrollUpdate}
-            initialSize={initialSize}>
+            initialSize={initialSize}
+        >
             <DataGridDnd
                 hasRowMarkers={hasRowMarkers}
                 rowMarkerGroup={rowMarkerGroup}
                 eventTargetRef={scrollRef}
-                width={clientWidth}
+                width={gridWidth}
                 height={clientHeight}
                 accessibilityHeight={p.accessibilityHeight}
                 canvasRef={p.canvasRef}
@@ -291,6 +347,7 @@ const GridScroller: React.FunctionComponent<ScrollingDataGridProps> = p => {
                 fixedShadowX={p.fixedShadowX}
                 fixedShadowY={p.fixedShadowY}
                 freezeColumns={p.freezeColumns}
+                freezeTrailingColumns={p.freezeTrailingColumns}
                 getCellContent={p.getCellContent}
                 getCellRenderer={p.getCellRenderer}
                 getGroupDetails={p.getGroupDetails}

@@ -9,6 +9,8 @@ export interface BaseGridMouseEventArgs {
     readonly isLongTouch?: boolean;
     readonly isDoubleClick?: boolean;
     readonly isEdge: boolean;
+    /** 列调宽时使用的边缘，右固定列从左边缘调宽 */
+    readonly resizeEdge?: "left" | "right";
     readonly button: number;
     readonly buttons: number;
     readonly scrollEdge: readonly [xDir: -1 | 0 | 1, yDir: -1 | 0 | 1];

@@ -9,6 +9,8 @@ import {
 } from "../data-grid-types.js";
 import {
     getStickyWidth,
+    getTrailingStickyWidth,
+    getTrailingStickyStart,
     type MappedGridColumn,
     computeBounds,
     getFreezeTrailingHeight,
@@ -46,8 +48,13 @@ export function drawHighlightRings(
 
     const freezeLeft = getStickyWidth(mappedColumns);
     const freezeBottom = getFreezeTrailingHeight(rows, freezeTrailingRows, rowHeight);
-    const splitIndicies = [freezeColumns, 0, mappedColumns.length, rows - freezeTrailingRows] as const;
-    const splitLocations = [freezeLeft, 0, width, height - freezeBottom] as const;
+    const splitIndicies = [freezeColumns, 0, getTrailingStickyStart(mappedColumns), rows - freezeTrailingRows] as const;
+    const splitLocations = [
+        freezeLeft,
+        0,
+        width - getTrailingStickyWidth(mappedColumns),
+        height - freezeBottom,
+    ] as const;
 
     // 先把高亮区域拆到冻结区 / 主滚动区 / 底部冻结区等实际绘制分片中，
     // 后面 dedupe 和 clip 都基于这些真实绘制矩形处理
@@ -328,7 +335,7 @@ export function drawFillHandle(
 
                     if (cell.span !== undefined) {
                         const areas = getSpanBounds(cell.span, drawX, drawY, col.width, rh, col, allColumns);
-                        const area = col.sticky ? areas[0] : areas[1];
+                        const area = col.sticky ? areas[0] : col.stickyRight === true ? areas[2] : areas[1];
 
                         if (area !== undefined) {
                             cellX = area.x;
@@ -340,9 +347,9 @@ export function drawFillHandle(
 
                     if (doHandle) {
                         drawHandleCb = () => {
-                            if (clipX > cellX && !col.sticky) {
+                            if ((clipX > cellX && !col.sticky) || col.clipRight !== undefined) {
                                 ctx.beginPath();
-                                ctx.rect(clipX, 0, width - clipX, height);
+                                ctx.rect(clipX, 0, Math.max(0, (col.clipRight ?? width) - clipX), height);
                                 ctx.clip();
                             }
                             // Draw a larger, outlined fill handle similar to Excel / Google Sheets.

@@ -31,6 +31,41 @@ export function drawBlanks(
     damage: CellSet | undefined,
     theme: FullTheme
 ): void {
+    const rightColumn = effectiveColumns.find(c => c.stickyRight === true);
+    if (rightColumn?.stickyX !== undefined) {
+        if (damage !== undefined) return;
+        let left = 0;
+        walkColumns(effectiveColumns, cellYOffset, translateX, translateY, totalHeaderHeight, (c, x) => {
+            if (c.stickyRight !== true) left = Math.max(left, x + c.width);
+        });
+        const gapWidth = rightColumn.stickyX - left;
+        if (gapWidth <= 0) return;
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(left, totalHeaderHeight, gapWidth, height - totalHeaderHeight);
+        ctx.clip();
+        walkRowsInCol(
+            cellYOffset,
+            totalHeaderHeight + translateY,
+            height,
+            rows,
+            getRowHeight,
+            freezeTrailingRows,
+            hasAppendRow,
+            undefined,
+            (y, row, rh) => {
+                const rowTheme = getRowTheme?.(row);
+                ctx.fillStyle = selectedRows.hasIndex(row)
+                    ? (rowTheme?.accentLight ?? theme.accentLight)
+                    : disabledRows.hasIndex(row)
+                      ? (rowTheme?.bgHeader ?? theme.bgHeader)
+                      : (rowTheme?.bgCell ?? theme.bgCell);
+                ctx.fillRect(left, y, gapWidth, rh);
+            }
+        );
+        ctx.restore();
+        return;
+    }
     if (
         damage !== undefined ||
         effectiveColumns[effectiveColumns.length - 1] !== allColumns[effectiveColumns.length - 1]
@@ -138,6 +173,15 @@ export function overdrawStickyBoundaries(
         ctx.stroke();
     }
 
+    const rightColumn = effectiveCols.find(c => c.stickyRight === true);
+    if (rightColumn?.stickyX !== undefined && verticalBorder(rightColumn.sourceIndex)) {
+        ctx.beginPath();
+        ctx.moveTo(rightColumn.stickyX + 0.5, 0);
+        ctx.lineTo(rightColumn.stickyX + 0.5, height);
+        ctx.strokeStyle = blendCache(vColor, theme.bgCell);
+        ctx.stroke();
+    }
+
     // 滚动时会在合计行上方绘制一条线，目前不需要
     // if (freezeTrailingRows > 0) {
     //     const hStroke = vColor === hColor && vStroke !== undefined ? vStroke : blendCache(hColor, theme.bgCell);
@@ -232,7 +276,7 @@ export function drawExtraRowThemes(
         for (let index = 0; index < effectiveCols.length; index++) {
             const c = effectiveCols[index];
             if (c.width === 0) continue;
-            const tx = c.sticky ? x : x + translateX;
+            const tx = c.stickyX ?? (c.sticky ? x : x + translateX);
             const colThemeBgCell = c.themeOverride?.bgCell;
             if (
                 colThemeBgCell !== undefined &&
@@ -242,9 +286,16 @@ export function drawExtraRowThemes(
                 verticalBorder(index + 1)
             ) {
                 toDraw.push({
-                    x: tx,
+                    x: c.clipRight === undefined ? tx : Math.max(tx, c.sticky ? 0 : getStickyWidth(effectiveCols)),
                     y: extraRowsStartY,
-                    w: c.width,
+                    w:
+                        c.clipRight === undefined
+                            ? c.width
+                            : Math.max(
+                                  0,
+                                  Math.min(tx + c.width, c.clipRight ?? width) -
+                                      Math.max(tx, c.sticky ? 0 : getStickyWidth(effectiveCols))
+                              ),
                     h,
                     color: colThemeBgCell,
                 });
@@ -336,8 +387,12 @@ export function drawGridLines(
         const c = effectiveCols[index];
         if (c.width === 0) continue;
         x += c.width;
-        const tx = c.sticky ? x : x + translateX;
-        if (tx >= minX && tx <= maxX && verticalBorder(index + 1)) {
+        const tx = c.stickyX === undefined ? (c.sticky ? x : x + translateX) : c.stickyX + c.width + 0.5;
+        if (
+            tx >= (c.clipRight === undefined ? minX : Math.max(minX, c.sticky ? 0 : getStickyWidth(effectiveCols))) &&
+            tx <= Math.min(maxX, (c.clipRight ?? Number.POSITIVE_INFINITY) + 0.5) &&
+            verticalBorder(c.clipRight === undefined ? index + 1 : c.sourceIndex + 1)
+        ) {
             toDraw.push({
                 x1: tx,
                 y1: Math.max(effectiveCols[index + 1]?.group === undefined ? minY : groupHeaderHeight, minY),
@@ -366,12 +421,21 @@ export function drawGridLines(
             const c = effectiveCols[index];
             if (c.width === 0) continue;
             endX += c.width;
-            const txEnd = c.sticky ? endX : endX + translateX;
+            const rawStart = c.stickyX ?? (c.sticky ? endX - c.width : endX - c.width + translateX);
+            if (c.clipRight !== undefined)
+                rowX = Math.max(rawStart, c.sticky ? 0.5 : getStickyWidth(effectiveCols) + 0.5);
+            const txEnd =
+                c.clipRight === undefined
+                    ? c.sticky
+                        ? endX
+                        : endX + translateX
+                    : Math.min(rawStart + c.width, c.clipRight + 0.5);
             let y = totalHeaderHeight + 0.5 + getRowHeight(row); // 绘制下划线
 
             while (y + translateY < target) {
                 const ty = y + translateY;
                 if (
+                    (c.clipRight === undefined || txEnd > rowX) &&
                     ty >= minY &&
                     ty <= maxY - 1 &&
                     row < rows - freezeTrailingRows &&

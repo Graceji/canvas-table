@@ -85,13 +85,15 @@ export function drawGridHeaders(
     walkColumns(effectiveCols, 0, translateX, 0, totalHeaderHeight, (c, x, _y, clipX) => {
         if (damage !== undefined && !(damage.has([c.sourceIndex, -1]) || damage.has([c.sourceIndex, -3]))) return;
         const diff = Math.max(0, clipX - x);
+        const clippedWidth = Math.min(c.width - diff, (c.clipRight ?? Number.POSITIVE_INFINITY) - x - diff);
+        if (c.clipRight !== undefined && clippedWidth <= 0) return;
         ctx.save();
         ctx.beginPath();
 
         if (c.group === undefined) {
-            ctx.rect(x + diff, 0, c.width - diff, totalHeaderHeight + filterHeight);
+            ctx.rect(x + diff, 0, clippedWidth, totalHeaderHeight + filterHeight);
         } else {
-            ctx.rect(x + diff, groupHeaderHeight, c.width - diff, headerHeight + filterHeight);
+            ctx.rect(x + diff, groupHeaderHeight, clippedWidth, headerHeight + filterHeight);
         }
         ctx.clip();
 

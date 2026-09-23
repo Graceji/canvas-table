@@ -3,7 +3,13 @@ import React from "react";
 
 type Props = Pick<
     DataEditorProps,
-    "columns" | "onGroupHeaderClicked" | "onGridSelectionChange" | "getGroupDetails" | "gridSelection" | "freezeColumns"
+    | "columns"
+    | "onGroupHeaderClicked"
+    | "onGridSelectionChange"
+    | "getGroupDetails"
+    | "gridSelection"
+    | "freezeColumns"
+    | "freezeTrailingColumns"
 > & { theme: Theme };
 
 type Result = Pick<
@@ -22,6 +28,7 @@ export function useCollapsingGroups(props: Props): Result {
         getGroupDetails: getGroupDetailsIn,
         gridSelection: gridSelectionIn,
         freezeColumns = 0,
+        freezeTrailingColumns = 0,
         theme,
     } = props;
 
@@ -31,7 +38,7 @@ export function useCollapsingGroups(props: Props): Result {
         const result: [number, number][] = [];
         let current: [number, number] = [-1, -1];
         let lastGroup: string | undefined;
-        for (let i = freezeColumns; i < columnsIn.length; i++) {
+        for (let i = freezeColumns; i < columnsIn.length - freezeTrailingColumns; i++) {
             const c = columnsIn[i];
             const group = c.group ?? "";
             const isCollapsed = collapsed.includes(group);
@@ -53,7 +60,7 @@ export function useCollapsingGroups(props: Props): Result {
         }
         if (current[0] !== -1) result.push(current);
         return result;
-    }, [collapsed, columnsIn, freezeColumns]);
+    }, [collapsed, columnsIn, freezeColumns, freezeTrailingColumns]);
 
     const columns = React.useMemo(() => {
         if (spans.length === 0) return columnsIn;

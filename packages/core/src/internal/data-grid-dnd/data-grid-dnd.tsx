@@ -89,6 +89,7 @@ function offsetColumnSize(column: InnerGridColumn, width: number, min: number, m
 const DataGridDnd: React.FunctionComponent<DataGridDndProps> = p => {
     const [resizeColStartX, setResizeColStartX] = React.useState<number>();
     const [resizeCol, setResizeCol] = React.useState<number>();
+    const resizeStart = React.useRef<{ x: number; width: number; direction: number }>();
 
     const [dragCol, setDragCol] = React.useState<number>();
     const [dropCol, setDropCol] = React.useState<number>();
@@ -165,6 +166,14 @@ const DataGridDnd: React.FunctionComponent<DataGridDndProps> = p => {
                     if (args.isEdge && allowResize && canvas) {
                         setResizeColStartX(args.bounds.x);
                         setResizeCol(col);
+                        if (args.resizeEdge === "left") {
+                            resizeStart.current = {
+                                x: args.bounds.x + args.localEventX,
+                                width: columns[col].width,
+                                direction: -1,
+                            };
+                            lastResizeWidthRef.current = columns[col].width;
+                        }
                         const rect = canvas.getBoundingClientRect();
                         const scale = rect.width / canvas.offsetWidth;
                         const width = args.bounds.width / scale;
@@ -217,6 +226,7 @@ const DataGridDnd: React.FunctionComponent<DataGridDndProps> = p => {
 
     const clearAll = React.useCallback(() => {
         lastResizeWidthRef.current = -1;
+        resizeStart.current = undefined;
         setDragRow(undefined);
         setDropRow(undefined);
         setDragStartY(undefined);
@@ -335,7 +345,11 @@ const DataGridDnd: React.FunctionComponent<DataGridDndProps> = p => {
             } else if (resizeCol !== undefined && resizeColStartX !== undefined && canvas) {
                 const rect = canvas.getBoundingClientRect();
                 const scale = rect.width / canvas.offsetWidth;
-                const newWidth = (event.clientX - resizeColStartX) / scale;
+                const start = resizeStart.current;
+                const newWidth =
+                    start === undefined
+                        ? (event.clientX - resizeColStartX) / scale
+                        : start.width + (start.direction * (event.clientX - start.x)) / scale;
                 const column = columns[resizeCol];
                 const ns = offsetColumnSize(column, newWidth, minColumnWidth, maxColumnWidth);
                 onColumnResize?.(column, ns, resizeCol, ns + (column.growOffset ?? 0));
@@ -416,6 +430,7 @@ const DataGridDnd: React.FunctionComponent<DataGridDndProps> = p => {
             fixedShadowX={p.fixedShadowX}
             fixedShadowY={p.fixedShadowY}
             freezeColumns={p.freezeColumns}
+            freezeTrailingColumns={p.freezeTrailingColumns}
             getCellRenderer={p.getCellRenderer}
             getGroupDetails={p.getGroupDetails}
             getRowThemeOverride={p.getRowThemeOverride}

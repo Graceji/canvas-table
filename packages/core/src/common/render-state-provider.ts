@@ -37,31 +37,43 @@ export abstract class WindowingTrackerBase {
 
     public freezeCols: number = 0;
     public freezeRows: number[] = [];
+    public freezeTrailingColumns: readonly [number, number] = [0, 0];
 
     protected isInWindow = (packed: number) => {
         const col = unpackCol(packed);
         const row = unpackRow(packed);
         const w = this.visibleWindow;
-        const colInWindow = (col >= w.x && col <= w.x + w.width) || col < this.freezeCols;
+        const [rightStart, rightCount] = this.freezeTrailingColumns;
+        const colInWindow =
+            (col >= w.x && col <= w.x + w.width) ||
+            col < this.freezeCols ||
+            (col >= rightStart && col < rightStart + rightCount);
         const rowInWindow = (row >= w.y && row <= w.y + w.height) || this.freezeRows.includes(row);
         return colInWindow && rowInWindow;
     };
 
     protected abstract clearOutOfWindow: () => void;
 
-    public setWindow(newWindow: Rectangle, freezeCols: number, freezeRows: number[]): void {
+    public setWindow(
+        newWindow: Rectangle,
+        freezeCols: number,
+        freezeRows: number[],
+        freezeTrailingColumns: readonly [number, number] = [0, 0]
+    ): void {
         if (
             this.visibleWindow.x === newWindow.x &&
             this.visibleWindow.y === newWindow.y &&
             this.visibleWindow.width === newWindow.width &&
             this.visibleWindow.height === newWindow.height &&
             this.freezeCols === freezeCols &&
-            deepEqual(this.freezeRows, freezeRows)
+            deepEqual(this.freezeRows, freezeRows) &&
+            deepEqual(this.freezeTrailingColumns, freezeTrailingColumns)
         )
             return;
         this.visibleWindow = newWindow;
         this.freezeCols = freezeCols;
         this.freezeRows = freezeRows;
+        this.freezeTrailingColumns = freezeTrailingColumns;
         this.clearOutOfWindow();
     }
 }

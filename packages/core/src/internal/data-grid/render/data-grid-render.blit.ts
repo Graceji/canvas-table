@@ -2,7 +2,12 @@
 /* eslint-disable unicorn/no-for-loop */
 import { deepEqual } from "../../../common/support.js";
 import { type Rectangle } from "../data-grid-types.js";
-import { getStickyWidth, type MappedGridColumn, getFreezeTrailingHeight } from "./data-grid-lib.js";
+import {
+    getTrailingStickyWidth,
+    getStickyWidth,
+    type MappedGridColumn,
+    getFreezeTrailingHeight,
+} from "./data-grid-lib.js";
 import { walkColumns } from "./data-grid-render.walk.js";
 import type { DrawGridArg } from "./draw-grid-arg.js";
 
@@ -71,6 +76,8 @@ export function blitLastFrame(
     deltaX += translateX - last.translateX;
 
     const stickyWidth = getStickyWidth(effectiveCols);
+    const trailingWidth = getTrailingStickyWidth(effectiveCols);
+    const centerRight = width - trailingWidth;
 
     if (deltaX !== 0 && deltaY !== 0) {
         return {
@@ -81,7 +88,9 @@ export function blitLastFrame(
     const freezeTrailingRowsHeight =
         freezeTrailingRows > 0 ? getFreezeTrailingHeight(rows, freezeTrailingRows, getRowHeight) : 0;
 
-    const blitWidth = width - stickyWidth - Math.abs(deltaX);
+    // 右固定布局纵向滚动可复用整表宽度，横向滚动只能复用中间区域
+    // 未启用右固定时保留原有复用阈值
+    const blitWidth = deltaY !== 0 && trailingWidth > 0 ? width : centerRight - stickyWidth - Math.abs(deltaX);
     const blitHeight = height - totalHeaderHeight - freezeTrailingRowsHeight - Math.abs(deltaY) - 1;
 
     if (blitWidth > 150 && blitHeight > 150) {
@@ -147,7 +156,7 @@ export function blitLastFrame(
             args.dw = blitWidth * dpr;
 
             drawRegions.push({
-                x: width + deltaX,
+                x: centerRight + deltaX,
                 y: 0,
                 width: -deltaX,
                 height: height,
@@ -167,6 +176,12 @@ export function blitLastFrame(
                 const w = stickyWidth * dpr;
                 const h = height * dpr;
                 ctx.drawImage(blitSource, 0, 0, w, h, 0, 0, w, h);
+            }
+            if (trailingWidth > 0 && deltaX !== 0 && deltaY === 0) {
+                const x = centerRight * dpr;
+                const w = trailingWidth * dpr;
+                const h = height * dpr;
+                ctx.drawImage(blitSource, x, 0, w, h, x, 0, w, h);
             }
             if (
                 freezeTrailingRowsHeight > 0 &&
@@ -272,7 +287,8 @@ export function computeCanBlit(current: DrawGridArg, last: DrawGridArg | undefin
             // two columns changed, abort
             if (resized !== undefined) return false;
 
-            if (curCol.width === lastCol.width) return false;
+            if (curCol.width === lastCol.width || curCol.stickyRight === true || lastCol.stickyRight === true)
+                return false;
 
             const { width, ...curRest } = curCol;
             const { width: lastWidth, ...lastRest } = lastCol;

@@ -1,5 +1,5 @@
 import { type Item, type Rectangle } from "../data-grid-types.js";
-import { type MappedGridColumn, isGroupEqual } from "./data-grid-lib.js";
+import { type MappedGridColumn, isGroupEqual, sameColumnRegion, getTrailingStickyStart } from "./data-grid-lib.js";
 
 export function getSkipPoint(drawRegions: readonly Rectangle[]): number | undefined {
     if (drawRegions.length === 0) return undefined;
@@ -73,10 +73,21 @@ export function walkColumns(
 ): void {
     let x = 0;
     let clipX = 0; // this tracks the total width of sticky cols
+    let trailingClipX: number | undefined;
     const drawY = totalHeaderHeight + translateY;
     for (const c of effectiveCols) {
-        const drawX = c.sticky ? clipX : x + translateX;
-        if (cb(c, drawX, drawY, c.sticky ? 0 : clipX, cellYOffset) === true) {
+        const drawX = c.stickyX ?? (c.sticky ? clipX : x + translateX);
+        // 右侧合并块从任意列刷新时都按整个固定区的左边界裁剪
+        if (c.stickyRight === true) trailingClipX ??= c.stickyX ?? clipX;
+        if (
+            cb(
+                c,
+                drawX,
+                drawY,
+                c.sticky ? 0 : c.stickyRight === true ? (trailingClipX ?? clipX) : clipX,
+                cellYOffset
+            ) === true
+        ) {
             break;
         }
 
@@ -117,7 +128,7 @@ export function walkGroups(
             !!(effectiveCols?.[end]?.group ?? "") === true &&
             !!(startCol?.group ?? "") === true &&
             isGroupEqual(effectiveCols[end].group, startCol.group) &&
-            effectiveCols[end].sticky === effectiveCols[index].sticky
+            sameColumnRegion(effectiveCols[end], startCol)
         ) {
             const endCol = effectiveCols[end];
             boxWidth += endCol.width;
@@ -129,9 +140,13 @@ export function walkGroups(
         }
 
         const t = startCol.sticky ? 0 : translateX;
-        const localX = x + t;
-        const delta = startCol.sticky ? 0 : Math.max(0, clipX - localX);
-        const w = Math.min(boxWidth - delta, width - (localX + delta));
+        const localX = startCol.stickyX ?? x + t;
+        const delta = startCol.sticky || startCol.stickyRight === true ? 0 : Math.max(0, clipX - localX);
+        const w = Math.min(boxWidth - delta, Math.min(width, startCol.clipRight ?? width) - (localX + delta));
+        if (startCol.clipRight !== undefined && w <= 0) {
+            x += boxWidth;
+            continue;
+        }
         cb(
             [startCol.sourceIndex, effectiveCols[end - 1].sourceIndex],
             startCol.group ?? "",
@@ -153,50 +168,73 @@ export function getSpanBounds(
     cellH: number,
     column: MappedGridColumn,
     allColumns: readonly MappedGridColumn[]
-): [Rectangle | undefined, Rectangle | undefined] {
-    const [startCol, endCol] = span;
+): [Rectangle | undefined, Rectangle | undefined, Rectangle | undefined] {
+    // 未启用右固定时保留原有合并范围和锚点语义
+    if (getTrailingStickyStart(allColumns) === allColumns.length) {
+        const [startCol, endCol] = span;
 
-    let frozenRect: Rectangle | undefined;
-    let contentRect: Rectangle | undefined;
+        let frozenRect: Rectangle | undefined;
+        let contentRect: Rectangle | undefined;
 
-    const firstNonSticky = allColumns.find(x => !x.sticky)?.sourceIndex ?? 0;
-    if (endCol > firstNonSticky) {
-        const renderFromCol = Math.max(startCol, firstNonSticky);
-        let tempX = cellX;
-        let tempW = cellW;
-        for (let x = column.sourceIndex - 1; x >= renderFromCol; x--) {
-            tempX -= allColumns[x].width;
-            tempW += allColumns[x].width;
+        const firstNonSticky = allColumns.find(x => !x.sticky)?.sourceIndex ?? 0;
+        if (endCol > firstNonSticky) {
+            const renderFromCol = Math.max(startCol, firstNonSticky);
+            let tempX = cellX;
+            let tempW = cellW;
+            for (let x = column.sourceIndex - 1; x >= renderFromCol; x--) {
+                tempX -= allColumns[x].width;
+                tempW += allColumns[x].width;
+            }
+            for (let x = column.sourceIndex + 1; x <= endCol; x++) {
+                tempW += allColumns[x].width;
+            }
+            contentRect = {
+                x: tempX,
+                y: cellY,
+                width: tempW,
+                height: cellH,
+            };
         }
-        for (let x = column.sourceIndex + 1; x <= endCol; x++) {
-            tempW += allColumns[x].width;
+
+        if (firstNonSticky > startCol) {
+            const renderToCol = Math.min(endCol, firstNonSticky - 1);
+            let tempX = cellX;
+            let tempW = cellW;
+            for (let x = column.sourceIndex - 1; x >= startCol; x--) {
+                tempX -= allColumns[x].width;
+                tempW += allColumns[x].width;
+            }
+            for (let x = column.sourceIndex + 1; x <= renderToCol; x++) {
+                tempW += allColumns[x].width;
+            }
+            frozenRect = {
+                x: tempX,
+                y: cellY,
+                width: tempW,
+                height: cellH,
+            };
         }
-        contentRect = {
-            x: tempX,
-            y: cellY,
-            width: tempW,
-            height: cellH,
-        };
+
+        return [frozenRect, contentRect, undefined];
     }
-
-    if (firstNonSticky > startCol) {
-        const renderToCol = Math.min(endCol, firstNonSticky - 1);
-        let tempX = cellX;
-        let tempW = cellW;
-        for (let x = column.sourceIndex - 1; x >= startCol; x--) {
-            tempX -= allColumns[x].width;
-            tempW += allColumns[x].width;
+    const firstCenter = allColumns.findIndex(c => !c.sticky);
+    const leftEnd = firstCenter < 0 ? allColumns.length : firstCenter;
+    const rightStart = getTrailingStickyStart(allColumns);
+    const regionBounds = (start: number, end: number): Rectangle | undefined => {
+        const first = Math.max(span[0], start);
+        const last = Math.min(span[1], end - 1);
+        if (first > last) return undefined;
+        let x = cellX;
+        if (first < column.sourceIndex) {
+            for (let i = first; i < column.sourceIndex; i++) x -= allColumns[i].width;
+        } else {
+            for (let i = column.sourceIndex; i < first; i++) x += allColumns[i].width;
         }
-        for (let x = column.sourceIndex + 1; x <= renderToCol; x++) {
-            tempW += allColumns[x].width;
-        }
-        frozenRect = {
-            x: tempX,
-            y: cellY,
-            width: tempW,
-            height: cellH,
-        };
-    }
-
-    return [frozenRect, contentRect];
+        let width = 0;
+        for (let i = first; i <= last; i++) width += allColumns[i].width;
+        return { x, y: cellY, width, height: cellH };
+    };
+    // 保留 cellW 参数，兼容同时传入列信息和逻辑宽度的调用方
+    void cellW;
+    return [regionBounds(0, leftEnd), regionBounds(leftEnd, rightStart), regionBounds(rightStart, allColumns.length)];
 }

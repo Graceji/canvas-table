@@ -17,11 +17,16 @@ import type { FullyDefined } from "../../../common/support.js";
 export interface MappedGridColumn extends FullyDefined<InnerGridColumn> {
     sourceIndex: number;
     sticky: boolean;
+    stickyRight?: boolean;
+    /** 屏幕坐标和右侧裁剪边界，仅为可见列赋值 */
+    stickyX?: number;
+    clipRight?: number;
 }
 
 export function useMappedColumns(
     columns: readonly InnerGridColumn[],
-    freezeColumns: number
+    freezeColumns: number,
+    freezeTrailingColumns = 0
 ): readonly MappedGridColumn[] {
     return React.useMemo(
         () =>
@@ -38,6 +43,7 @@ export function useMappedColumns(
                     overlayIcon: c.overlayIcon,
                     sourceIndex: i,
                     sticky: i < freezeColumns,
+                    stickyRight: i >= Math.max(freezeColumns, columns.length - freezeTrailingColumns),
                     indicatorIcon: c.indicatorIcon,
                     style: c.style,
                     themeOverride: c.themeOverride,
@@ -56,7 +62,7 @@ export function useMappedColumns(
                     align: c.align,
                 })
             ),
-        [columns, freezeColumns]
+        [columns, freezeColumns, freezeTrailingColumns]
     );
 }
 
@@ -238,6 +244,7 @@ export function remapForDnDState(
         writable = writable.map((c, i) => ({
             ...c,
             sticky: columns[i].sticky,
+            stickyRight: columns[i].stickyRight,
         }));
         mappedCols = writable;
     }
@@ -260,6 +267,25 @@ export function getStickyWidth(
     }
 
     return result;
+}
+
+/** 右侧固定列的总宽度不受当前横向滚动偏移影响 */
+export function getTrailingStickyWidth(columns: readonly MappedGridColumn[]): number {
+    let result = 0;
+    for (let i = columns.length - 1; i >= 0 && columns[i].stickyRight === true; i--) {
+        result += columns[i].width;
+    }
+    return result;
+}
+
+export function getTrailingStickyStart(columns: readonly MappedGridColumn[]): number {
+    let start = columns.length;
+    while (start > 0 && columns[start - 1].stickyRight === true) start--;
+    return start;
+}
+
+export function sameColumnRegion(a: MappedGridColumn, b: MappedGridColumn): boolean {
+    return a.sticky === b.sticky && (a.stickyRight === true) === (b.stickyRight === true);
 }
 
 export function getFreezeTrailingHeight(
@@ -289,36 +315,61 @@ export function getEffectiveColumns(
     tx?: number
 ): readonly MappedGridColumn[] {
     const mappedCols = remapForDnDState(columns, dndState);
+    // 未启用右固定时保留原有虚拟窗口范围
+    if (getTrailingStickyStart(mappedCols) === mappedCols.length) {
+        const sticky: MappedGridColumn[] = [];
+        for (const c of mappedCols) {
+            if (c.sticky) {
+                sticky.push(c);
+            } else {
+                break;
+            }
+        }
+        if (sticky.length > 0) {
+            for (const c of sticky) {
+                width -= c.width;
+            }
+        }
+        let endIndex = cellXOffset;
+        let curX = tx ?? 0;
 
-    const sticky: MappedGridColumn[] = [];
+        while (curX <= width && endIndex < mappedCols.length) {
+            curX += mappedCols[endIndex].width;
+            endIndex++;
+        }
+
+        for (let i = cellXOffset; i < endIndex; i++) {
+            const c = mappedCols[i];
+            if (!c.sticky) {
+                sticky.push(c);
+            }
+        }
+
+        return sticky;
+    }
+    const rightStart = getTrailingStickyStart(mappedCols);
+    const rightWidth = getTrailingStickyWidth(mappedCols);
+    const rightEdge = Math.max(0, width - rightWidth);
+    const result: MappedGridColumn[] = [];
+    let leftWidth = 0;
     for (const c of mappedCols) {
-        if (c.sticky) {
-            sticky.push(c);
-        } else {
-            break;
-        }
+        if (!c.sticky) break;
+        result.push(c);
+        leftWidth += c.width;
     }
-    if (sticky.length > 0) {
-        for (const c of sticky) {
-            width -= c.width;
-        }
-    }
-    let endIndex = cellXOffset;
-    let curX = tx ?? 0;
-
-    while (curX <= width && endIndex < mappedCols.length) {
-        curX += mappedCols[endIndex].width;
-        endIndex++;
-    }
-
-    for (let i = cellXOffset; i < endIndex; i++) {
+    let x = leftWidth + (tx ?? 0);
+    for (let i = Math.max(result.length, cellXOffset); i < rightStart && x <= rightEdge; i++) {
         const c = mappedCols[i];
-        if (!c.sticky) {
-            sticky.push(c);
-        }
+        result.push(rightWidth > 0 ? { ...c, clipRight: rightEdge } : c);
+        x += c.width;
     }
-
-    return sticky;
+    x = rightEdge;
+    for (let i = rightStart; i < mappedCols.length; i++) {
+        const c = mappedCols[i];
+        result.push({ ...c, stickyX: x, clipRight: width });
+        x += c.width;
+    }
+    return result;
 }
 
 export function getColumnIndexForX(
@@ -326,10 +377,20 @@ export function getColumnIndexForX(
     effectiveColumns: readonly MappedGridColumn[],
     translateX?: number
 ): number {
+    // 优先检测固定区域，避免命中被固定列遮挡的滚动列
+    for (const c of effectiveColumns) {
+        if (c.stickyRight === true && c.stickyX !== undefined && targetX >= c.stickyX && targetX < c.stickyX + c.width)
+            return c.sourceIndex;
+    }
     let x = 0;
     for (const c of effectiveColumns) {
+        if (c.stickyRight === true) continue;
         const cx = c.sticky ? x : x + (translateX ?? 0);
-        if (targetX <= cx + c.width) {
+        if (
+            (c.clipRight === undefined || targetX >= cx) &&
+            targetX <= cx + c.width &&
+            targetX < (c.clipRight ?? Number.POSITIVE_INFINITY)
+        ) {
             return c.sourceIndex;
         }
         x += c.width;
@@ -968,7 +1029,10 @@ export function computeBounds(
 
     const headerHeight = totalHeaderHeight - groupHeaderHeight - filterHeight;
 
-    if (col >= freezeColumns) {
+    if (mappedColumns[col].stickyRight === true) {
+        result.x = width;
+        for (let i = col; i < mappedColumns.length; i++) result.x -= mappedColumns[i].width;
+    } else if (col >= freezeColumns) {
         const dir = cellXOffset > col ? -1 : 1;
         const freezeWidth = getStickyWidth(mappedColumns);
         result.x += freezeWidth + translateX;
@@ -1005,7 +1069,7 @@ export function computeBounds(
             while (
                 start > 0 &&
                 isGroupEqual(mappedColumns[start - 1].group, group) &&
-                mappedColumns[start - 1].sticky === sticky
+                sameColumnRegion(mappedColumns[start - 1], mappedColumns[col])
             ) {
                 const c = mappedColumns[start - 1];
                 result.x -= c.width;
@@ -1017,7 +1081,7 @@ export function computeBounds(
             while (
                 end + 1 < mappedColumns.length &&
                 isGroupEqual(mappedColumns[end + 1].group, group) &&
-                mappedColumns[end + 1].sticky === sticky
+                sameColumnRegion(mappedColumns[end + 1], mappedColumns[col])
             ) {
                 const c = mappedColumns[end + 1];
                 result.width += c.width;
@@ -1029,7 +1093,7 @@ export function computeBounds(
                 result.width = width - result.x;
             }
 
-            if (!sticky) {
+            if (!sticky && mappedColumns[col].stickyRight !== true) {
                 const freezeWidth = getStickyWidth(mappedColumns);
                 const clip = result.x - freezeWidth;
                 if (clip < 0) {
@@ -1037,8 +1101,9 @@ export function computeBounds(
                     result.width += clip;
                 }
 
-                if (result.x + result.width > width) {
-                    result.width = width - result.x;
+                const rightEdge = width - getTrailingStickyWidth(mappedColumns);
+                if (getTrailingStickyWidth(mappedColumns) > 0 && result.x + result.width > rightEdge) {
+                    result.width = Math.max(0, rightEdge - result.x);
                 }
             }
 

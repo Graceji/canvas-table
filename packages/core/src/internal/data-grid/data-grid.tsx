@@ -8,6 +8,8 @@ import {
     getFreezeTrailingHeight,
     getRowIndexForY,
     getStickyWidth,
+    getTrailingStickyWidth,
+    getTrailingStickyStart,
     rectBottomRight,
     useMappedColumns,
 } from "./render/data-grid-lib.js";
@@ -87,6 +89,7 @@ export interface DataGridProps {
     readonly accessibilityHeight: number;
 
     readonly freezeColumns: number;
+    readonly freezeTrailingColumns?: number;
     readonly freezeTrailingRows: number;
     readonly hasAppendRow: boolean;
     readonly firstColAccessible: boolean;
@@ -444,9 +447,13 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
         dragCursor,
         rowMarkerGroup,
     } = p;
+    const freezeTrailingColumns = p.freezeTrailingColumns ?? 0;
     const translateX = p.translateX ?? 0;
     const translateY = p.translateY ?? 0;
-    const cellXOffset = Math.max(freezeColumns, Math.min(columns.length - 1, cellXOffsetReal));
+    const cellXOffset = Math.max(
+        freezeColumns,
+        Math.min(columns.length - Math.max(1, freezeTrailingColumns), cellXOffsetReal)
+    );
 
     const ref = React.useRef<HTMLCanvasElement | null>(null);
     const windowEventTargetRef = React.useRef<HTMLElement | Window | Document>(experimental?.eventTarget ?? window);
@@ -497,7 +504,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
         }, 200);
     }, [cellYOffset, cellXOffset, translateX, translateY, enableFirefoxRescaling, enableSafariRescaling]);
 
-    const mappedColumns = useMappedColumns(columns, freezeColumns);
+    const mappedColumns = useMappedColumns(columns, freezeColumns, freezeTrailingColumns);
     // damage redraw 只会局部重绘，因此这里先缓存当前真正会参与绘制的列范围，
     // 后面可以快速判断某个 damage 是否会影响到屏幕中的 merged cell / outline
     const visibleDamageColumns = React.useMemo(
@@ -717,8 +724,13 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                     return baseBounds;
                 }
 
-                const firstCol = clamp(colSpan[0], 0, mappedColumns.length - 1);
-                const lastCol = clamp(colSpan[1], firstCol, mappedColumns.length - 1);
+                const rightStart = getTrailingStickyStart(mappedColumns);
+                const firstCol = clamp(colSpan[0], col >= rightStart ? rightStart : 0, mappedColumns.length - 1);
+                const lastCol = clamp(
+                    colSpan[1],
+                    firstCol,
+                    col < rightStart ? rightStart - 1 : mappedColumns.length - 1
+                );
                 const anchorRow = clamp(row - (resolvedCell.rowSpanOffset ?? 0), 0, rows - 1);
                 const lastRow = clamp(anchorRow + rowSpan - 1, anchorRow, rows - 1);
                 const topLeftBounds = getBoundsForItem(canvas, firstCol, anchorRow);
@@ -739,7 +751,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                 return baseBounds;
             }
         },
-        [getBoundsForItem, getCellContent, mappedColumns.length, rows]
+        [getBoundsForItem, getCellContent, mappedColumns, rows]
     );
 
     const getMouseArgsForPosition = React.useCallback(
@@ -814,7 +826,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                     innerVertical = row === undefined ? OutOfBoundsRegionAxis.EndPadding : OutOfBoundsRegionAxis.Center;
 
                 let isEdge = false;
-                if (col === -1 && row === -1) {
+                if (col === -1 && row === -1 && freezeTrailingColumns === 0) {
                     const b = getBoundsForItem(canvas, mappedColumns.length - 1, -1);
                     assert(b !== undefined);
                     isEdge = posX < b.x + b.width + edgeDetectionBuffer;
@@ -840,7 +852,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                     scrollEdge,
                     isMaybeScrollbar,
                 };
-            } else if (row <= -1) {
+            } else if (row <= -1 && freezeTrailingColumns === 0) {
                 // 头部区域
                 let bounds = getBoundsForItem(canvas, col, row);
                 assert(bounds !== undefined);
@@ -895,6 +907,63 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                         scrollEdge,
                     };
                 }
+            } else if (row <= -1) {
+                // 头部区域
+                let headerCol = col;
+                let bounds = getBoundsForItem(canvas, headerCol, row);
+                assert(bounds !== undefined);
+                let resizeEdge: "left" | "right" | undefined;
+                const rightPinned = mappedColumns[col].stickyRight === true;
+                if (rightPinned) {
+                    if (posX - bounds.x <= edgeDetectionBuffer) resizeEdge = "left";
+                    else if (bounds.x + bounds.width - posX <= edgeDetectionBuffer && col + 1 < mappedColumns.length) {
+                        headerCol++;
+                        const nextBounds = getBoundsForItem(canvas, headerCol, row);
+                        assert(nextBounds !== undefined);
+                        bounds = nextBounds;
+                        resizeEdge = "left";
+                    }
+                } else {
+                    const centerRight = rect.left + (width - getTrailingStickyWidth(mappedColumns)) * scale;
+                    if (
+                        bounds.x + bounds.width - posX <= edgeDetectionBuffer &&
+                        bounds.x + bounds.width <= centerRight + scale
+                    ) {
+                        resizeEdge = "right";
+                    } else if (posX - bounds.x <= edgeDetectionBuffer && col > 0) {
+                        const previous = getBoundsForItem(canvas, col - 1, row);
+                        if (
+                            previous !== undefined &&
+                            Math.abs(previous.x + previous.width - posX) <= edgeDetectionBuffer
+                        ) {
+                            headerCol--;
+                            bounds = previous;
+                            resizeEdge = "right";
+                        }
+                    }
+                }
+                result = {
+                    kind:
+                        enableGroups && row === -2
+                            ? groupHeaderKind
+                            : showFilter && row === -3
+                              ? filterHeaderKind
+                              : headerKind,
+                    location: [headerCol, row] as any,
+                    bounds,
+                    group: mappedColumns[headerCol].group ?? "",
+                    isEdge: resizeEdge !== undefined,
+                    resizeEdge,
+                    shiftKey,
+                    ctrlKey,
+                    metaKey,
+                    isTouch,
+                    button,
+                    buttons,
+                    scrollEdge,
+                    localEventX: posX - bounds.x,
+                    localEventY: posY - bounds.y,
+                };
             } else {
                 let resolvedCell: InnerGridCell | undefined;
                 try {
@@ -930,7 +999,15 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                         const centerY = fillBounds.y + fillBounds.height + fillHandleOptions.offsetY - half + 0.5;
 
                         // Check if posX and posY are within fillHandleClickSize from handleLogicalCenter
+                        const targetColumn = mappedColumns[fillHandleLocation[0]];
+                        const clipRight =
+                            rect.left +
+                            (targetColumn?.stickyRight === true
+                                ? width
+                                : width - getTrailingStickyWidth(mappedColumns)) *
+                                scale;
                         isFillHandle =
+                            (freezeTrailingColumns === 0 || (posX < clipRight && centerX <= clipRight + scale)) &&
                             Math.abs(centerX - posX) < fillHandleClickSize &&
                             Math.abs(centerY - posY) < fillHandleClickSize;
                     }
@@ -978,6 +1055,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
             totalHeaderHeight,
             showFilter,
             filterHeight,
+            freezeTrailingColumns,
         ]
     );
 
@@ -2305,7 +2383,8 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                     role="grid"
                     aria-rowcount={rows + 1}
                     aria-multiselectable="true"
-                    aria-colcount={mappedColumns.length + colOffset}>
+                    aria-colcount={mappedColumns.length + colOffset}
+                >
                     <thead role="rowgroup">
                         <tr role="row" aria-rowindex={1}>
                             {effectiveCols.map(c => (
@@ -2318,7 +2397,8 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                                         if (e.target === focusRef.current) return;
                                         return onCellFocused?.([c.sourceIndex, -1]);
                                     }}
-                                    key={c.sourceIndex}>
+                                    key={c.sourceIndex}
+                                >
                                     {c.title}
                                 </th>
                             ))}
@@ -2330,7 +2410,8 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                                 role="row"
                                 aria-selected={selection.rows.hasIndex(row)}
                                 key={row}
-                                aria-rowindex={row + 2}>
+                                aria-rowindex={row + 2}
+                            >
                                 {effectiveCols.map(c => {
                                     const col = c.sourceIndex;
                                     const key = packColRowToNumber(col, row);
@@ -2384,7 +2465,8 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                                                 return onCellFocused?.(location);
                                             }}
                                             ref={focused ? focusElement : undefined}
-                                            tabIndex={-1}>
+                                            tabIndex={-1}
+                                        >
                                             {getRowData(cellContent, getCellRenderer)}
                                         </td>
                                     );
@@ -2477,11 +2559,25 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
                 onFocus={onCanvasFocused}
                 onBlur={onCanvasBlur}
                 ref={refImpl}
-                style={style}>
+                style={style}
+            >
                 {accessibilityTree}
             </canvas>
             <canvas ref={overlayRef} style={overlayStyle} />
             {stickyShadow}
+            {fixedShadowX && freezeTrailingColumns > 0 && (
+                <div
+                    style={{
+                        position: "absolute",
+                        pointerEvents: "none",
+                        top: 0,
+                        left: width - getTrailingStickyWidth(mappedColumns),
+                        width: getTrailingStickyWidth(mappedColumns),
+                        height,
+                        boxShadow: "-6px 0 8px -6px rgba(0, 0, 0, 0.3)",
+                    }}
+                />
+            )}
         </>
     );
 };

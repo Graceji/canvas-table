@@ -2,6 +2,7 @@ import * as React from "react";
 import type { DataGridSearchProps } from "../internal/data-grid-search/data-grid-search.js";
 import { type CellArray, type GridCell, GridCellKind } from "../internal/data-grid/data-grid-types.js";
 import type { DataEditorProps } from "./data-editor.js";
+import { clipColumnSpan } from "../common/frozen-columns.js";
 
 type CellsForSelectionCallback = NonNullable<DataGridSearchProps["getCellsForSelection"]>;
 export function useCellsForSelection(
@@ -11,10 +12,16 @@ export function useCellsForSelection(
     getRowMarkerFilterCellContent: DataEditorProps["getRowMarkerFilterCellContent"],
     rowMarkerOffset: number,
     abortController: AbortController,
-    rows: number
+    rows: number,
+    rightColumnStartRef?: React.RefObject<number>
 ) {
     const getCellsForSelectionDirectWhenValid = React.useCallback<CellsForSelectionCallback>(
         rect => {
+            const rightStart = rightColumnStartRef?.current ?? Number.POSITIVE_INFINITY;
+            const clipCells = (cells: CellArray): CellArray => {
+                if (!Number.isFinite(rightStart)) return cells;
+                return cells.map(row => row.map((cell, x) => clipColumnSpan(cell, rect.x + x, rightStart)));
+            };
             if (getCellsForSelectionIn === true) {
                 const result: GridCell[][] = [];
 
@@ -41,11 +48,20 @@ export function useCellsForSelection(
                     result.push(row);
                 }
 
-                return result;
+                return clipCells(result);
             }
-            return getCellsForSelectionIn?.(rect, abortController.signal) ?? [];
+            const result = getCellsForSelectionIn?.(rect, abortController.signal) ?? [];
+            if (!Number.isFinite(rightStart)) return result;
+            return typeof result === "function" ? async () => clipCells(await result()) : clipCells(result);
         },
-        [abortController.signal, getCellContent, getCellsForSelectionIn, getFilterCellContent, rows]
+        [
+            abortController.signal,
+            getCellContent,
+            getCellsForSelectionIn,
+            getFilterCellContent,
+            rows,
+            rightColumnStartRef,
+        ]
     );
     const getCellsForSelectionDirect =
         getCellsForSelectionIn !== undefined ? getCellsForSelectionDirectWhenValid : undefined;

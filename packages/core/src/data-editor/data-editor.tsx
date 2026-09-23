@@ -1,5 +1,6 @@
 /* eslint-disable sonarjs/no-duplicate-string */
 import * as React from "react";
+import { clipColumnSpan, resolveFrozenColumns } from "../common/frozen-columns.js";
 import { assert, assertNever, maybe } from "../common/support.js";
 import clamp from "lodash/clamp.js";
 import uniq from "lodash/uniq.js";
@@ -636,6 +637,8 @@ export interface DataEditorProps extends Props, Pick<DataGridSearchProps, "image
              * All visible freeze regions
              */
             freezeRegions?: readonly Rectangle[];
+            /** 右固定列的可见区域，仅在右固定生效时提供 */
+            freezeTrailingRegion?: Rectangle;
         }
     ) => void;
 
@@ -722,6 +725,13 @@ export interface DataEditorProps extends Props, Pick<DataGridSearchProps, "image
      * @group Style
      */
     readonly freezeColumns?: DataGridSearchProps["freezeColumns"];
+
+    /** 右侧固定的末尾列数量，不包含行号列
+     * 空间不足时减少固定列，至少保留 50px 的中间操作视口
+     * 合并单元格在右固定边界处裁剪，默认固定列数为 0
+     * @group Style
+     */
+    readonly freezeTrailingColumns?: number;
 
     /**
      * Controls the drawing of the left hand vertical border of a column. If set to a boolean value it controls all
@@ -1009,7 +1019,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
         onMouseMove,
         onPaste,
         copyHeaders = false,
-        freezeColumns = 0,
+        freezeColumns: freezeColumnsIn = 0,
+        freezeTrailingColumns: freezeTrailingColumnsIn = 0,
         cellActivationBehavior = "second-click",
         rowSelectionMode = "auto",
         columnSelectionMode = "auto",
@@ -1177,6 +1188,9 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
     const getRowMarkerFilterCellContentForGrid =
         getRowMarkerFilterCellContentIn === undefined ? undefined : getRowMarkerFilterCellContent;
 
+    // 计算列宽时尚未确定实际固定区域宽度，需要先使用原始选区数据获取函数
+    // 后续交互通过此引用读取最近一次渲染确定的固定区域边界
+    const rightColumnStartRef = React.useRef(Number.POSITIVE_INFINITY);
     const [getCellsForSelection, getCellsForSeletionDirect] = useCellsForSelection(
         getCellsForSelectionIn,
         getCellContent,
@@ -1184,7 +1198,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
         getRowMarkerFilterCellContentForGrid,
         rowMarkerOffset,
         abortControllerRef.current,
-        rows
+        rows,
+        rightColumnStartRef
     );
 
     const validateCell = React.useCallback<NonNullable<typeof validateCellIn>>(
@@ -1332,6 +1347,33 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
         abortControllerRef.current
     );
     if (rowMarkers !== "none") nonGrowWidth += rowMarkerWidth;
+
+    const frozenColumns = React.useMemo(
+        () =>
+            resolveFrozenColumns(
+                columns,
+                freezeColumnsIn,
+                freezeTrailingColumnsIn,
+                clientSize[0] > 0
+                    ? clientSize[0] -
+                          rowMarkerOffset * rowMarkerWidth -
+                          (rightElementProps?.sticky === true ? clientSize[2] : 0)
+                    : Number.POSITIVE_INFINITY
+            ),
+        [
+            columns,
+            freezeColumnsIn,
+            freezeTrailingColumnsIn,
+            clientSize,
+            rowMarkerOffset,
+            rowMarkerWidth,
+            rightElementProps?.sticky,
+        ]
+    );
+    const freezeColumns = freezeTrailingColumnsIn > 0 ? frozenColumns.leading : freezeColumnsIn;
+    const freezeTrailingColumns = frozenColumns.trailing;
+    const trailingColumnStart = columns.length - freezeTrailingColumns;
+    rightColumnStartRef.current = freezeTrailingColumns > 0 ? trailingColumnStart : Number.POSITIVE_INFINITY;
 
     const enableGroups = React.useMemo(() => {
         return columns.some(c => c.group !== undefined);
@@ -1579,6 +1621,9 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                     row === -3 && getMangledFilterCellContentForGrid !== undefined
                         ? getMangledFilterCellContentForGrid(col)
                         : getCellContent([outerCol, row]);
+                if (freezeTrailingColumns > 0 && result?.span !== undefined) {
+                    result = clipColumnSpan(result, outerCol, trailingColumnStart);
+                }
                 if (rowMarkerOffset !== 0 && result?.span !== undefined) {
                     result = {
                         ...result,
@@ -1607,6 +1652,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             experimental?.strict,
             getMangledFilterCellContentForGrid,
             getCellContent,
+            freezeTrailingColumns,
+            trailingColumnStart,
         ]
     );
 
@@ -1848,7 +1895,7 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
 
                         // scrollBounds is already scaled
                         let sLeft = frozenWidth * scale + scrollBounds.left + rowMarkerOffset * rowMarkerWidth * scale;
-                        let sRight = scrollBounds.right;
+                        let sRight = scrollBounds.right - frozenColumns.trailingWidth * scale;
                         let sTop =
                             scrollBounds.top +
                             (totalHeaderHeight + (showFilter && filterHeight > 0 ? filterHeight : 0)) * scale;
@@ -1894,13 +1941,28 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                             scrollY = bounds.y + bounds.height - sBottom;
                         }
 
-                        if (dir === "vertical" || (typeof col === "number" && col < freezeColumns)) {
-                            scrollX = 0;
-                        } else if (
-                            dir === "horizontal" ||
-                            (typeof row === "number" && row >= mangledRows - freezeTrailingRowsEffective)
-                        ) {
-                            scrollY = 0;
+                        if (freezeTrailingColumns === 0) {
+                            if (dir === "vertical" || (typeof col === "number" && col < freezeColumns)) {
+                                scrollX = 0;
+                            } else if (
+                                dir === "horizontal" ||
+                                (typeof row === "number" && row >= mangledRows - freezeTrailingRowsEffective)
+                            ) {
+                                scrollY = 0;
+                            }
+                        } else {
+                            if (
+                                dir === "vertical" ||
+                                (trueCol !== undefined && (trueCol < freezeColumns || trueCol >= trailingColumnStart))
+                            ) {
+                                scrollX = 0;
+                            }
+                            if (
+                                dir === "horizontal" ||
+                                (typeof row === "number" && row >= mangledRows - freezeTrailingRowsEffective)
+                            ) {
+                                scrollY = 0;
+                            }
                         }
 
                         if (scrollX !== 0 || scrollY !== 0) {
@@ -1929,6 +1991,9 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             scrollRef,
             totalHeaderHeight,
             freezeColumns,
+            trailingColumnStart,
+            frozenColumns.trailingWidth,
+            freezeTrailingColumns,
             columns,
             mangledRows,
             rowHeight,
@@ -1946,11 +2011,10 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             const canvasBounds = canvas.getBoundingClientRect();
             const scroll = scrollRef.current;
             const scale = canvas.offsetWidth > 0 ? canvasBounds.width / canvas.offsetWidth : 1;
-            const scrollerContentBounds =
-                scroll === null ? undefined : getScrollerContentBounds(scroll, scale);
+            const scrollerContentBounds = scroll === null ? undefined : getScrollerContentBounds(scroll, scale);
 
             let left = canvasBounds.left;
-            if (col >= rowMarkerOffset + freezeColumns) {
+            if (col >= rowMarkerOffset + freezeColumns && col < rowMarkerOffset + trailingColumnStart) {
                 let scrollableLeftOffset = rowMarkerOffset * rowMarkerWidth;
                 for (let i = 0; i < freezeColumns; i++) {
                     scrollableLeftOffset += columns[i]?.width ?? 0;
@@ -1958,10 +2022,15 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                 left = canvasBounds.left + scrollableLeftOffset * scale;
             }
 
-            const right = Math.min(
+            let right = Math.min(
                 canvasBounds.right,
                 scrollerContentBounds === undefined ? canvasBounds.right : scrollerContentBounds.right
             );
+            if (col >= rowMarkerOffset + trailingColumnStart) {
+                left = right - frozenColumns.trailingWidth * scale;
+            } else {
+                right -= frozenColumns.trailingWidth * scale;
+            }
 
             let top = canvasBounds.top;
             let bottom = Math.min(
@@ -1993,6 +2062,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             columns,
             filterHeight,
             freezeColumns,
+            trailingColumnStart,
+            frozenColumns.trailingWidth,
             freezeTrailingRows,
             getScrollerContentBounds,
             lastRowSticky,
@@ -2088,7 +2159,7 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             let needsHorizontalReveal = false;
             let needsVerticalReveal = false;
 
-            if (col >= rowMarkerOffset + freezeColumns) {
+            if (col >= rowMarkerOffset + freezeColumns && col < rowMarkerOffset + trailingColumnStart) {
                 const scrollableLeft = visible.x;
                 const scrollableRight = visible.x + visible.width;
                 const scrollableWidth = scrollableRight - scrollableLeft;
@@ -2119,6 +2190,7 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
         },
         [
             freezeColumns,
+            trailingColumnStart,
             freezeTrailingRows,
             getEditorVisibleRect,
             lastRowSticky,
@@ -4121,6 +4193,27 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
 
             const freezeRegions: Rectangle[] = [];
             if (freezeRegion !== undefined) freezeRegions.push(freezeRegion);
+            const freezeTrailingRegion =
+                freezeTrailingColumns > 0
+                    ? {
+                          x: trailingColumnStart,
+                          y: region.y,
+                          width: freezeTrailingColumns,
+                          height: region.height,
+                      }
+                    : undefined;
+            if (freezeTrailingRegion !== undefined) {
+                freezeRegions.push(freezeTrailingRegion);
+                if (freezeTrailingRows > 0) {
+                    freezeRegions.push({
+                        x: trailingColumnStart,
+                        y: rows - freezeTrailingRows,
+                        width: freezeTrailingColumns,
+                        height: freezeTrailingRows,
+                    });
+                }
+            }
+
             if (freezeTrailingRows > 0) {
                 freezeRegions.push({
                     x: region.x - rowMarkerOffset,
@@ -4150,6 +4243,7 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                     selected,
                     freezeRegion,
                     freezeRegions,
+                    ...(freezeTrailingRegion === undefined ? {} : { freezeTrailingRegion }),
                 },
             };
             visibleRegionRef.current = newRegion;
@@ -4166,6 +4260,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
             showTrailingBlankRow,
             rows,
             freezeColumns,
+            freezeTrailingColumns,
+            trailingColumnStart,
             freezeTrailingRows,
             setVisibleRegion,
             onVisibleRegionChanged,
@@ -6198,7 +6294,8 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                 style={cssStyle}
                 className={className}
                 inWidth={width ?? idealWidth}
-                inHeight={height ?? idealHeight}>
+                inHeight={height ?? idealHeight}
+            >
                 <DataGridSearch
                     showFilter={showFilter}
                     filterHeight={filterHeight}
@@ -6241,6 +6338,7 @@ const DataEditorImpl: React.ForwardRefRenderFunction<DataEditorRef, DataEditorPr
                     drawCell={drawCell}
                     disabledRows={disabledRows}
                     freezeColumns={mangledFreezeColumns}
+                    freezeTrailingColumns={freezeTrailingColumns}
                     lockColumns={rowMarkerOffset}
                     firstColAccessible={rowMarkerOffset === 0}
                     getCellContent={getMangledCellContent}

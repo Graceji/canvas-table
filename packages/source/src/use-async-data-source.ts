@@ -29,16 +29,36 @@ export function useAsyncDataSource<TRowType>(
     const loadingRef = React.useRef(CompactSelection.empty());
     const dataRef = React.useRef<TRowType[]>([]);
 
-    const [visiblePages, setVisiblePages] = React.useState<Rectangle>({ x: 0, y: 0, width: 0, height: 0 });
+    const [visiblePages, setVisiblePages] = React.useState<Rectangle & { freezeRegions?: readonly Rectangle[] }>({
+        x: 0,
+        y: 0,
+        width: 0,
+        height: 0,
+    });
     const visiblePagesRef = React.useRef(visiblePages);
     visiblePagesRef.current = visiblePages;
 
-    const onVisibleRegionChanged: NonNullable<DataEditorProps["onVisibleRegionChanged"]> = React.useCallback(r => {
-        setVisiblePages(cv => {
-            if (r.x === cv.x && r.y === cv.y && r.width === cv.width && r.height === cv.height) return cv;
-            return r;
-        });
-    }, []);
+    const onVisibleRegionChanged: NonNullable<DataEditorProps["onVisibleRegionChanged"]> = React.useCallback(
+        (r, _tx, _ty, extras) => {
+            setVisiblePages(current => {
+                const sameRect = (a: Rectangle, b: Rectangle) =>
+                    a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
+                // 只有右固定生效时启用分区加载，旧用法保留原有预取和刷新范围
+                const nextFrozen =
+                    extras?.freezeTrailingRegion === undefined ? undefined : (extras.freezeRegions ?? []);
+                const currentFrozen = current.freezeRegions ?? [];
+                if (
+                    sameRect(r, current) &&
+                    (nextFrozen === undefined) === (current.freezeRegions === undefined) &&
+                    (nextFrozen?.length ?? 0) === currentFrozen.length &&
+                    (nextFrozen?.every((region, i) => sameRect(region, currentFrozen[i])) ?? true)
+                )
+                    return current;
+                return nextFrozen === undefined ? r : { ...r, freezeRegions: nextFrozen };
+            });
+        },
+        []
+    );
 
     const getCellContent = React.useCallback<DataEditorProps["getCellContent"]>(
         cell => {
@@ -67,11 +87,18 @@ export function useAsyncDataSource<TRowType>(
             const data = dataRef.current;
             for (let i = 0; i < d.length; i++) {
                 data[i + startIndex] = d[i];
-                for (let col = vr.x; col <= vr.x + vr.width; col++) {
-                    damageList.push({
-                        cell: [col, i + startIndex],
-                    });
+                if (vr.freezeRegions === undefined) {
+                    for (let col = vr.x; col <= vr.x + vr.width; col++) {
+                        damageList.push({ cell: [col, i + startIndex] });
+                    }
+                    continue;
                 }
+                const visibleColumns = new Set<number>();
+                for (const region of [vr, ...(vr.freezeRegions ?? [])]) {
+                    if (i + startIndex < region.y || i + startIndex >= region.y + region.height) continue;
+                    for (let col = region.x; col < region.x + region.width; col++) visibleColumns.add(col);
+                }
+                for (const col of visibleColumns) damageList.push({ cell: [col, i + startIndex] });
             }
             gridRef.current?.updateCells(damageList);
         },
@@ -111,7 +138,14 @@ export function useAsyncDataSource<TRowType>(
         const r = visiblePages;
         const firstPage = Math.max(0, Math.floor((r.y - pageSize / 2) / pageSize));
         const lastPage = Math.floor((r.y + r.height + pageSize / 2) / pageSize);
-        for (const page of range(firstPage, lastPage + 1)) {
+        const pages = new Set(range(firstPage, lastPage + 1));
+        for (const region of r.freezeRegions ?? []) {
+            if (region.height === 0) continue;
+            const start = Math.max(0, Math.floor(region.y / pageSize));
+            const end = Math.floor((region.y + region.height - 1) / pageSize);
+            for (let page = start; page <= end; page++) pages.add(page);
+        }
+        for (const page of pages) {
             if (loadingRef.current.hasIndex(page)) continue;
             void loadPage(page);
         }
