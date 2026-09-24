@@ -1437,12 +1437,13 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
     );
 
     const styleCursor = style.cursor ?? "default";
-    const lastSetCursor = React.useRef<GridMouseCursor>(styleCursor);
-    const target = eventTargetRef?.current;
-    if (target !== null && target !== undefined && lastSetCursor.current !== styleCursor) {
-        // because we have an event target we need to set its cursor instead.
-        target.style.cursor = lastSetCursor.current = styleCursor;
-    }
+    React.useLayoutEffect(() => {
+        // 只在渲染提交后同步鼠标样式，避免中断或放弃的渲染让光标来回切换
+        const target = eventTargetRef?.current;
+        if (target !== null && target !== undefined && target.style.cursor !== styleCursor) {
+            target.style.cursor = styleCursor;
+        }
+    });
 
     const groupHeaderActionForEvent = React.useCallback(
         (group: string, bounds: Rectangle, localEventX: number, localEventY: number) => {

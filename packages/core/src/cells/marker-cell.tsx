@@ -305,16 +305,18 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                     );
                 } else if (type === "checkbox") {
                     const offsetAmount = 7 * (checked ? hoverAmount : 1);
+                    const checkboxX = (fnItem as FullMarkerFn).start + (drawHandle ? offsetAmount : 0);
                     drawCheckbox(
                         ctx,
                         theme,
                         checked,
-                        drawHandle ? (fnItem as FullMarkerFn).start + offsetAmount : (fnItem as FullMarkerFn).start,
+                        checkboxX,
                         y,
                         drawHandle ? width - offsetAmount : width,
                         height,
                         false, // 源码为true
-                        hoverX,
+                        // 悬浮坐标以 checkbox 绘制区域为原点，避免行号区域触发高亮
+                        hoverX - (checkboxX - x),
                         hoverY,
                         size ?? theme.checkboxMaxSize,
                         "left", // 源码为center

@@ -48,7 +48,7 @@ const checkboxTheme: Partial<Theme> = {
 
 ## 与外部自定义 checkbox 共用配置
 
-外部 `checkbox-cell.ts` 的 `data.borderRadius`、`data.maxSize` 等仍由该 renderer 自己解析，内部主题不会自动读取这些业务字段。需要动态同步时，从同一份配置生成 `checkboxTheme` 和外部 cell 的 `data`：
+外部 `checkbox-cell.ts` 和筛选行 `rowMarkerCol-cell.ts` 统一读取主题规格。自定义 cell 的 `data.borderRadius`、`data.maxSize` 等作为单个 cell 的显式覆盖；未设置时继承主题。两者的字段对应关系如下：
 
 | 外部 cell.data | 内部 theme |
 | --- | --- |
@@ -57,8 +57,8 @@ const checkboxTheme: Partial<Theme> = {
 | `indeterminateInnerSize` | `checkboxIndeterminateInnerSize` |
 | `indeterminateInnerBorderRadius` | `checkboxIndeterminateInnerBorderRadius` |
 
-外部 renderer 现在可以直接用 `drawCheckbox` 绘制 `BooleanIndeterminate`，通过主题传入半选内方块尺寸和圆角，不再需要单独实现半选绘制。若保留外部现有实现，注意其 `data.borderRadius` 会被映射为 `roundingRadius`；当两者都存在时，`checkboxBorderRadius` 优先。
+外部 renderer 的半选状态现在也使用公共 `drawCheckbox`，`data.borderRadius` 映射为 `checkboxBorderRadius`，优先于主题配置。只读透明度和单元格级颜色 token 覆盖继续生效。
 
-本次未修改外部仓库。外部 `rowMarkerCol-cell.ts` 的筛选行 checkbox 还显式传入了 `maxSize = 18`；如需同步该处，应改为 `theme.checkboxMaxSize`，并同步其布局尺寸。
+外部 `rowMarkerCol-cell.ts` 已移除写死的 18px 和垂直 padding，绘制、功能项布局及点击区域按主题尺寸同步计算；`item.size` 可单独覆盖尺寸。外部主题生成函数统一将 `colorFillBtnRegular`、`colorPromptNormal` 映射到 `checkboxBg`、`checkboxActiveBg`，显式 checkbox 颜色配置优先。
 
 需要保留旧版默认外观时，可设置 `checkboxMaxSize: 18`、`checkboxBorderRadius: 2`、`checkboxIndeterminateInnerSize: 7`、`checkboxIndeterminateInnerBorderRadius: 0`。

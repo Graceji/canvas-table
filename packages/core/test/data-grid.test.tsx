@@ -1,5 +1,5 @@
 import * as React from "react";
-import { render, fireEvent, screen, cleanup } from "@testing-library/react";
+import { render, fireEvent, screen, cleanup, act } from "@testing-library/react";
 import DataGrid, { type DataGridProps, type DataGridRef } from "../src/internal/data-grid/data-grid.js";
 import { CompactSelection, GridCellKind, type CustomCell } from "../src/internal/data-grid/data-grid-types.js";
 import { getDefaultTheme } from "../src/index.js";
@@ -426,6 +426,40 @@ describe("data-grid", () => {
         );
     });
 
+    test("未提交的渲染不会改变当前鼠标样式", () => {
+        const target = document.createElement("div");
+        document.body.append(target);
+        const eventTargetRef = { current: target };
+        const pending = new Promise<never>(() => undefined);
+        const SuspendedUpdate = () => {
+            throw pending;
+        };
+        let startPendingUpdate = () => undefined;
+        const Example = () => {
+            const [pendingDrag, setPendingDrag] = React.useState(false);
+            startPendingUpdate = () => React.startTransition(() => setPendingDrag(true));
+            return (
+                <React.Suspense fallback={null}>
+                    <DataGrid {...basicProps} eventTargetRef={eventTargetRef} isDragging={pendingDrag} />
+                    {pendingDrag && <SuspendedUpdate />}
+                </React.Suspense>
+            );
+        };
+
+        try {
+            render(<Example />);
+            fireEvent.pointerMove(target, { clientX: 30, clientY: 16 });
+            expect(target.style.cursor).toBe("pointer");
+            act(() => startPendingUpdate());
+            // 悬浮状态仍是已提交的表头，不能被等待中的渲染改成拖拽光标
+            expect(target.style.cursor).toBe("pointer");
+            fireEvent.pointerMove(target, { clientX: 80, clientY: 52 });
+            expect(target.style.cursor).toBe("default");
+        } finally {
+            target.remove();
+        }
+    });
+
     test("Header hovered when scrolled", () => {
         const spy = vi.fn();
 
@@ -445,6 +479,74 @@ describe("data-grid", () => {
                 location: [2, -1],
             })
         );
+    });
+
+    test.each([0, 22, 44])("跨层表头的点击与悬浮边界覆盖完整高度，分组高度为 %s", groupHeight => {
+        const onMouseUp = vi.fn();
+        const onItemHovered = vi.fn();
+        const ref = React.createRef<DataGridRef>();
+        const headerHeight = 24;
+        const totalHeaderHeight = headerHeight + groupHeight;
+        const canvasRef = React.createRef<HTMLCanvasElement>();
+
+        render(
+            <DataGrid
+                {...basicProps}
+                ref={ref}
+                canvasRef={canvasRef}
+                columns={[
+                    { title: "#", width: 60, rowMarker: "square" },
+                    { title: "资产", width: 150, group: "资产信息" },
+                ]}
+                hasRowMarkers={true}
+                enableGroups={groupHeight > 0}
+                groupHeaderHeight={groupHeight}
+                headerHeight={headerHeight}
+                showFilter={true}
+                filterHeight={22}
+                onMouseUp={onMouseUp}
+                onItemHovered={onItemHovered}
+            />
+        );
+
+        const canvas = screen.getByTestId(dataGridCanvasId);
+        const expectedBounds = { x: 0, y: 0, width: 61, height: totalHeaderHeight };
+        expect(ref.current?.getBounds(0, -1)).toEqual(expectedBounds);
+
+        // 逐一覆盖 checkbox 四角，尤其是低于单层表头高度的右下角
+        for (const [x, y] of [
+            [38, totalHeaderHeight / 2 - 6],
+            [50, totalHeaderHeight / 2 - 6],
+            [38, totalHeaderHeight / 2 + 6],
+            [50, totalHeaderHeight / 2 + 6],
+        ]) {
+            fireEvent.pointerMove(canvas, { clientX: x, clientY: y });
+            fireEvent.mouseDown(canvas, { clientX: x, clientY: y });
+            fireEvent.mouseUp(canvas, { clientX: x, clientY: y });
+            expect(onMouseUp).toHaveBeenLastCalledWith(
+                expect.objectContaining({ kind: "header", location: [0, -1], bounds: expectedBounds }),
+                false,
+                expect.anything()
+            );
+            expect(onItemHovered).toHaveBeenLastCalledWith(
+                expect.objectContaining({ kind: "header", bounds: expectedBounds })
+            );
+            expect(canvas.style.cursor).toBe("pointer");
+        }
+
+        // 分组内普通表头和筛选行仍保持各自的高度与起点
+        expect(ref.current?.getBounds(1, -1)).toEqual({
+            x: 60,
+            y: groupHeight,
+            width: 151,
+            height: headerHeight,
+        });
+        expect(ref.current?.getBounds(0, -3)).toEqual({
+            x: 0,
+            y: totalHeaderHeight,
+            width: 61,
+            height: 22,
+        });
     });
 
     test("Group header hovered", () => {

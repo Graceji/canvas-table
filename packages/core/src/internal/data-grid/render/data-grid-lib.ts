@@ -1049,7 +1049,8 @@ export function computeBounds(
     switch (row) {
         case -1: {
             result.y = mappedColumns[col]?.group !== undefined ? groupHeaderHeight : 0;
-            result.height = headerHeight;
+            // 无分组的列跨越所有表头层级，点击与悬浮边界必须和绘制高度一致
+            result.height = mappedColumns[col]?.group !== undefined ? headerHeight : headerHeight + groupHeaderHeight;
 
             break;
         }
