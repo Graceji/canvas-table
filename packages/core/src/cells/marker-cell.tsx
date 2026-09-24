@@ -1,12 +1,18 @@
-import { getMiddleCenterBias, measureTextCached } from "../internal/data-grid/render/data-grid-lib.js";
+import {
+    extractFontSizeNumber,
+    getMiddleCenterBias,
+    measureTextCached,
+} from "../internal/data-grid/render/data-grid-lib.js";
 import { InnerGridCellKind, type MarkerCell, type MarkerFn } from "../internal/data-grid/data-grid-types.js";
 import type { BaseDrawArgs, DrawArgs, InternalCellRenderer, PrepResult } from "./cell-types.js";
 import { drawCheckbox } from "../internal/data-grid/render/draw-checkbox.js";
-import type { SpriteVariant } from "../index.js";
+import type { Rectangle, SpriteVariant } from "../index.js";
 
 interface FullMarkerFn extends MarkerFn {
     start: number;
     end: number;
+    contentBounds?: Rectangle | null;
+    layouts?: WeakMap<object, { start: number; end: number; contentBounds: Rectangle | null } | null>;
 }
 
 export const markerCellRenderer: InternalCellRenderer<MarkerCell> = {
@@ -107,6 +113,14 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
         if (hoverAmount !== 0) {
             ctx.globalAlpha = 1;
         }
+        const contentWidth = Math.min(textWith, textWidth);
+        const contentHeight = Math.min(height, extractFontSizeNumber(markerFontStyle) ?? theme.markerIconSize);
+        return {
+            x: start + (textWidth - contentWidth) / 2,
+            y: y + (height - contentHeight) / 2,
+            width: contentWidth,
+            height: contentHeight,
+        };
     };
 
     const drawExpand = (item: MarkerFn, iconSize: number) => {
@@ -147,6 +161,7 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                 if (isIconHovered) {
                     args.overrideCursor?.("pointer");
                 }
+                return { x: start, y: startY, width: size, height: size };
             } else if (depth !== undefined && depth > 0 && isLeaf === true) {
                 // --- 绘制连接线  ---
                 ctx.save();
@@ -228,11 +243,25 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
             if (hoverAmount !== 0) {
                 ctx.globalAlpha = 1;
             }
+            return {
+                x: start + (totalWidth - iconSize) / 2,
+                y: y + (height - iconSize) / 2,
+                width: iconSize,
+                height: iconSize,
+            };
         }
     };
 
     if (functions?.length) {
+        const node = typeof meta?.node === "object" && meta.node !== null ? meta.node : undefined;
         const visibleFunctions = functions.filter(fn => {
+            // 清除上次绘制结果，隐藏功能项不再沿用旧内容边界
+            (fn as FullMarkerFn).contentBounds = null;
+            if (node !== undefined && fn.tooltip !== undefined) {
+                const marker = fn as FullMarkerFn;
+                marker.layouts ??= new WeakMap();
+                marker.layouts.set(node, null);
+            }
             if (fn.visible === undefined) return true;
             if (typeof fn.visible === "function") {
                 return fn.visible(meta?.node);
@@ -295,9 +324,10 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                     }
                 }
 
+                let contentBounds: Rectangle | undefined;
                 // eslint-disable-next-line unicorn/prefer-switch
                 if (type === "number") {
-                    drawIndexNumber(
+                    contentBounds = drawIndexNumber(
                         (fnItem as FullMarkerFn).start,
                         perWidth,
                         typeof fnItem.color === "string" ? fnItem.color : fnItem.color?.(meta?.node),
@@ -306,7 +336,7 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                 } else if (type === "checkbox") {
                     const offsetAmount = 7 * (checked ? hoverAmount : 1);
                     const checkboxX = (fnItem as FullMarkerFn).start + (drawHandle ? offsetAmount : 0);
-                    drawCheckbox(
+                    contentBounds = drawCheckbox(
                         ctx,
                         theme,
                         checked,
@@ -323,9 +353,27 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                         checkboxStyle
                     );
                 } else if (type === "expand") {
-                    drawExpand(fnItem, itemWidth);
+                    contentBounds = drawExpand(fnItem, itemWidth);
                 } else {
-                    drawIcon(fnItem, perWidth, itemWidth, disabled);
+                    contentBounds = drawIcon(fnItem, perWidth, itemWidth, disabled);
+                }
+                // 所有功能项统一输出单元格内内容边界，不改变点击区域
+                (fnItem as FullMarkerFn).contentBounds =
+                    contentBounds === undefined
+                        ? null
+                        : {
+                              ...contentBounds,
+                              x: contentBounds.x - x,
+                              y: contentBounds.y - y,
+                          };
+                if (node !== undefined && fnItem.tooltip !== undefined) {
+                    const marker = fnItem as FullMarkerFn;
+                    // 功能配置会被多行共用，按数据对象保存布局，避免读取其他行的高度或可见性
+                    marker.layouts?.set(node, {
+                        start: marker.start - x,
+                        end: marker.end - x,
+                        contentBounds: marker.contentBounds ?? null,
+                    });
                 }
             });
     } else {

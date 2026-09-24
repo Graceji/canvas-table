@@ -128,4 +128,7 @@ export function drawCheckbox(
         default:
             assertNever(checked);
     }
+
+    // 返回实际内容边界，供功能项统一定位提示框等附加内容
+    return { x: bb.x1, y: bb.y1, width: bb.x2 - bb.x1, height: bb.y2 - bb.y1 };
 }

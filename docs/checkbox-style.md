@@ -62,3 +62,13 @@ const checkboxTheme: Partial<Theme> = {
 外部 `rowMarkerCol-cell.ts` 已移除写死的 18px 和垂直 padding，绘制、功能项布局及点击区域按主题尺寸同步计算；`item.size` 可单独覆盖尺寸。外部主题生成函数统一将 `colorFillBtnRegular`、`colorPromptNormal` 映射到 `checkboxBg`、`checkboxActiveBg`，显式 checkbox 颜色配置优先。
 
 需要保留旧版默认外观时，可设置 `checkboxMaxSize: 18`、`checkboxBorderRadius: 2`、`checkboxIndeterminateInnerSize: 7`、`checkboxIndeterminateInnerBorderRadius: 0`。
+
+## 索引功能项 tooltip 定位
+
+`drawCheckbox` 返回实际绘制的矩形，坐标与传入的 Canvas 绘制坐标一致。索引列 renderer 将 checkbox、图标、展开按钮和行号的绘制结果统一转换为单元格内的 `contentBounds`，供外部 tooltip 定位使用。该字段由 renderer 维护，业务侧无需配置。
+
+外部 CanvasTable 的表头、筛选行和数据行共用功能项 tooltip 定位逻辑：图标与 checkbox 按内容边界定位，文本按钮按完整按钮区域定位；方向和间距由公共 Tooltip 组件处理。普通文本单元格继续以整个单元格定位。内容边界与点击区域分别维护，提示框贴近内容不会缩小功能项的点击范围。
+
+数据行功能配置可以被多行共用，因此布局按行对象保存。底层绘制管线使用与图像缓存相同的可视行范围清理离屏记录，保留底部固定行；替换行对象或卸载表格时释放旧记录。缓存规模取决于可见行和带 tooltip 的功能项数量，不随滚动访问过的全部行累积。
+
+外部 CanvasTable 的通用 renderer 可返回 `getTooltip` 目标，并用目标上的 `shouldDisplayTooltip: () => boolean` 按业务条件控制显示。`data.tooltipShowMode` 支持 `standard` / `whenTruncated`。旧 `tooltipDisplayMode` 已标记 `@deprecated` 并保留兼容，迁移映射为 `always` → `standard`、`truncated` → `whenTruncated`；同时配置时新字段优先。这两个新名称参考 AG Grid；具体接口、坐标约定和示例见外部组件库 `src/CanvasTable/index.md`。

@@ -40,6 +40,7 @@ import { drawGrid } from "./render/data-grid-render.js";
 import { type BlitData } from "./render/data-grid-render.blit.js";
 import { AnimationManager, type StepCallback } from "./animation-manager.js";
 import { RenderStateProvider, packColRowToNumber } from "../../common/render-state-provider.js";
+import { clearMarkerLayouts } from "./render/marker-layout-cache.js";
 import { browserIsFirefox, browserIsSafari } from "../../common/browser-detect.js";
 import { type EnqueueCallback, useAnimationQueue } from "./use-animation-queue.js";
 import { assert } from "../../common/support.js";
@@ -1090,6 +1091,7 @@ const DataGrid: React.ForwardRefRenderFunction<DataGridRef, DataGridProps> = (p,
     }, [bufferACtx, bufferBCtx]);
 
     const renderStateProvider = React.useMemo(() => new RenderStateProvider(), []);
+    React.useEffect(() => () => clearMarkerLayouts(renderStateProvider), [renderStateProvider]);
 
     const maxDPR = enableFirefoxRescaling && scrolling ? 1 : enableSafariRescaling && scrolling ? 2 : 5;
     const minimumCellWidth = experimental?.disableMinimumCellWidth === true ? 1 : 10;

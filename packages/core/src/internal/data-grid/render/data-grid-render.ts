@@ -14,6 +14,7 @@ import { assert } from "../../../common/support.js";
 import type { DrawGridArg } from "./draw-grid-arg.js";
 import { walkColumns, walkGroups, walkRowsInCol } from "./data-grid-render.walk.js";
 import { drawCells } from "./data-grid-render.cells.js";
+import { pruneMarkerLayouts } from "./marker-layout-cache.js";
 import { drawGridHeaders } from "./data-grid-render.header.js";
 import { drawGridLines, overdrawStickyBoundaries, drawBlanks, drawExtraRowThemes } from "./data-grid-render.lines.js";
 import { blitLastFrame, blitResizedCol, computeCanBlit } from "./data-grid-render.blit.js";
@@ -849,6 +850,9 @@ export function drawGrid(arg: DrawGridArg, lastArg: DrawGridArg | undefined) {
             freezeTrailingRows,
             hasAppendRow
         );
+
+        // 与图像缓存使用相同的可视行窗口，保留底部固定行并释放离屏索引布局
+        pruneMarkerLayouts(renderStateProvider, cellYOffset, lastRowDrawn, rows - freezeTrailingRows, rows);
 
         if (getTrailingStickyStart(mappedColumns) === mappedColumns.length) {
             imageLoader?.setWindow(

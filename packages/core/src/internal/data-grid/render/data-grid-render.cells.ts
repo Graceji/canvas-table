@@ -9,6 +9,7 @@ import {
     type Item,
     type CellList,
     GridCellKind,
+    InnerGridCellKind,
     type DrawCellCallback,
     isInnerOnlyCell,
     type GridCell,
@@ -34,6 +35,7 @@ import type { ImageWindowLoader } from "../image-window-loader-interface.js";
 import { intersectRect } from "../../../common/math.js";
 import type { GridMouseGroupHeaderEventArgs } from "../event-args.js";
 import { getSkipPoint, getSpanBounds, walkColumns, walkRowsInCol } from "./data-grid-render.walk.js";
+import { trackMarkerLayouts } from "./marker-layout-cache.js";
 
 export const loadingCell: InnerGridCell = {
     kind: GridCellKind.Loading,
@@ -885,6 +887,7 @@ export function drawCell(
         } else {
             drawDefaultContent();
         }
+        if (cell.kind === InnerGridCellKind.Marker) trackMarkerLayouts(renderStateProvider, row, cell);
         result =
             partialPrepResult === undefined
                 ? undefined
