@@ -252,6 +252,8 @@ export function computeCanBlit(current: DrawGridArg, last: DrawGridArg | undefin
         current.height !== last.height ||
         current.theme !== last.theme ||
         current.headerHeight !== last.headerHeight ||
+        current.showFilter !== last.showFilter ||
+        (current.showFilter && current.filterHeight !== last.filterHeight) ||
         current.rowHeight !== last.rowHeight ||
         current.rows !== last.rows ||
         current.freezeColumns !== last.freezeColumns ||

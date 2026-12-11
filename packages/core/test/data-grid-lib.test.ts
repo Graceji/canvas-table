@@ -2,6 +2,7 @@
 import type { BaseDrawArgs } from "../src/index.js";
 import { getDataEditorTheme, makeCSSStyle, mergeAndRealizeTheme, type FullTheme } from "../src/common/styles.js";
 import { drawCheckbox } from "../src/internal/data-grid/render/draw-checkbox.js";
+import { drawExtraRowThemes } from "../src/internal/data-grid/render/data-grid-render.lines.js";
 import {
     remapForDnDState,
     type MappedGridColumn,
@@ -81,6 +82,99 @@ describe("remapForDnDState", () => {
             expect(result[index].sticky).toEqual(column.sticky);
         }
     });
+});
+
+describe("drawExtraRowThemes", () => {
+    test.each([undefined, "#ededed"])("keeps unstriped blank rows at their uniform background (%s)", bgCell => {
+        const ctx = document.createElement("canvas").getContext("2d")!;
+        const rect = vi.spyOn(ctx, "rect");
+        const theme = mergeAndRealizeTheme(getDataEditorTheme());
+        const bodyTheme = bgCell === undefined ? undefined : { bgCell };
+        for (const headerHeight of [56, 36]) {
+            for (const footerColor of ["#001133", "#3399ff"]) {
+                rect.mockClear();
+                drawExtraRowThemes(
+                    ctx,
+                    [],
+                    0,
+                    0,
+                    0,
+                    100,
+                    200,
+                    [],
+                    headerHeight,
+                    () => 20,
+                    row => (row === 3 ? { bgCell: footerColor } : bodyTheme),
+                    () => false,
+                    1,
+                    4,
+                    theme
+                );
+                if (bgCell === undefined) {
+                    expect(rect).not.toHaveBeenCalled();
+                } else {
+                    const blankTop = headerHeight + 3 * 20;
+                    expect(rect.mock.calls).toContainEqual([0, blankTop, 100, 20]);
+                    expect(rect.mock.calls.length).toBe(Math.ceil((180 - blankTop) / 20));
+                    expect(ctx.fillStyle).toBe(bgCell);
+                }
+            }
+        }
+    });
+
+    test.each([
+        { dataRows: 3, frozenRows: 1, blankHeight: 30 },
+        { dataRows: 7, frozenRows: 1, blankHeight: 30 },
+        { dataRows: 4, frozenRows: 1, blankHeight: 30 },
+        { dataRows: 3, frozenRows: 1, blankHeight: 0 },
+        { dataRows: 0, frozenRows: 2, blankHeight: 30 },
+        { dataRows: 3, frozenRows: 0, blankHeight: 30 },
+    ])(
+        "paints blank space with $dataRows data rows, $frozenRows frozen rows and $blankHeight px to fill",
+        ({ dataRows, frozenRows, blankHeight }) => {
+            const ctx = document.createElement("canvas").getContext("2d")!;
+            const rect = vi.spyOn(ctx, "rect");
+            const theme = mergeAndRealizeTheme(getDataEditorTheme());
+            const rows = dataRows + frozenRows;
+            const headerHeight = 36;
+            const blankTop = headerHeight + dataRows * 20;
+            const height = blankTop + blankHeight + frozenRows * 32;
+            const isFrozen = (row: number) => row >= dataRows && row < rows;
+            const blankColor = "#ededed";
+            const getBackground = (row: number) => (row % 2 === 0 ? blankColor : theme.bgCell);
+
+            for (const footerColor of ["#001133", "#3399ff"]) {
+                rect.mockClear();
+                drawExtraRowThemes(
+                    ctx,
+                    [],
+                    0,
+                    0,
+                    0,
+                    100,
+                    height,
+                    [],
+                    headerHeight,
+                    row => (isFrozen(row) ? 32 : 20),
+                    row => ({ bgCell: isFrozen(row) ? footerColor : getBackground(row) }),
+                    () => false,
+                    frozenRows,
+                    rows,
+                    theme
+                );
+                if (blankHeight > 0) {
+                    // The first blank stripe follows the last data row. Only the even stripe
+                    // needs a fill, since the odd stripe uses the canvas background.
+                    const evenStripeTop = dataRows % 2 === 0 ? blankTop : blankTop + 20;
+                    const evenStripeHeight = Math.min(20, blankTop + blankHeight - evenStripeTop);
+                    expect(rect.mock.calls).toEqual([[0, evenStripeTop, 100, evenStripeHeight]]);
+                    expect(ctx.fillStyle).toBe(blankColor);
+                } else {
+                    expect(rect).not.toHaveBeenCalled();
+                }
+            }
+        }
+    );
 });
 
 describe("drawImage", () => {

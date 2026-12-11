@@ -308,6 +308,40 @@ describe("data-grid", () => {
         expect(upSpy).not.toBeCalled();
     });
 
+    test("Redraws and hit-tests the body when the filter row is hidden and shown", () => {
+        const firstRowDrawnAt = vi.fn();
+        const hovered = vi.fn();
+        const drawCell: DataGridProps["drawCell"] = ({ col, row, rect }) => {
+            if (col === 0 && row === 0) firstRowDrawnAt(rect.y);
+        };
+        const props = {
+            ...basicProps,
+            rows: 4,
+            freezeTrailingRows: 1,
+            filterHeight: 20,
+            drawCell,
+            onItemHovered: hovered,
+        };
+        const { rerender } = render(<DataGrid {...props} showFilter />);
+        const canvas = screen.getByTestId(dataGridCanvasId);
+        expect(firstRowDrawnAt).toHaveBeenLastCalledWith(56);
+
+        for (const [showFilter, filterHeight] of [
+            [false, 20],
+            [true, 20],
+            [true, 32],
+        ] as const) {
+            firstRowDrawnAt.mockClear();
+            rerender(<DataGrid {...props} showFilter={showFilter} filterHeight={filterHeight} />);
+            expect(firstRowDrawnAt).toHaveBeenCalledWith(36 + (showFilter ? filterHeight : 0));
+
+            fireEvent.pointerMove(canvas, { clientX: 50, clientY: 46 });
+            expect(hovered).toHaveBeenLastCalledWith(expect.objectContaining({ location: [0, showFilter ? -3 : 0] }));
+            fireEvent.pointerMove(canvas, { clientX: 50, clientY: 985 });
+            expect(hovered).toHaveBeenLastCalledWith(expect.objectContaining({ kind: "cell", location: [0, 3] }));
+        }
+    });
+
     test("Cell hovered", () => {
         const spy = vi.fn();
 

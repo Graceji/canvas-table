@@ -240,6 +240,9 @@ export function drawExtraRowThemes(
     const toDraw: { x: number; y: number; w: number; h: number; color: string }[] = [];
 
     const freezeY = height - getFreezeTrailingHeight(rows, freezeTrailingRows, getRowHeight);
+    const scrollableRows = rows - freezeTrailingRows;
+    // Skip frozen theme indices in pairs so blank stripes keep their visual row parity.
+    const blankThemeOffset = freezeTrailingRows + (freezeTrailingRows % 2);
 
     // row overflow
     let y = totalHeaderHeight;
@@ -247,13 +250,14 @@ export function drawExtraRowThemes(
     let extraRowsStartY = 0;
     while (y + translateY < freezeY) {
         const ty = y + translateY;
-        const rh = getRowHeight(row);
-        if (ty >= minY && ty <= maxY - 1) {
-            const rowTheme = getRowThemeOverride?.(row);
-            const rowThemeBgCell = rowTheme?.bgCell;
-            const needDraw =
-                rowThemeBgCell !== undefined && rowThemeBgCell !== bgCell && row >= rows - freezeTrailingRows;
-            if (needDraw) {
+        const isBlank = row >= scrollableRows;
+        // Frozen rows are drawn at the bottom. Blank rows start after all real row indices.
+        const rowIndex = isBlank ? row + freezeTrailingRows : row;
+        const rh = getRowHeight(rowIndex);
+        if (isBlank && ty >= minY && ty <= maxY - 1) {
+            const themeRow = row < rows ? row + blankThemeOffset : row;
+            const rowThemeBgCell = getRowThemeOverride?.(themeRow)?.bgCell;
+            if (rowThemeBgCell !== undefined && rowThemeBgCell !== bgCell) {
                 toDraw.push({
                     x: minX,
                     y: ty,
@@ -265,7 +269,7 @@ export function drawExtraRowThemes(
         }
 
         y += rh;
-        if (row < rows - freezeTrailingRows) extraRowsStartY = y;
+        if (!isBlank) extraRowsStartY = y;
         row++;
     }
 
