@@ -552,6 +552,49 @@ describe("drawWithLastUpdate", () => {
 });
 
 describe("drawCheckbox", () => {
+    it.each([false, true])("uses the disabled palette only for the disabled draw (checked %s)", checked => {
+        const theme = mergeAndRealizeTheme(getDataEditorTheme(), {
+            colorBgGray: "#101010",
+            colorPromptHover: "#202020",
+            colorFillStrongDisabled: "#303030",
+            colorBorderDividerWeak: "#404040",
+            colorPromptDisabled: "#505050",
+            colorTextWhite: "#ffffff",
+        });
+        const ctx = document.createElement("canvas").getContext("2d")!;
+
+        const draw = (disabled?: boolean) =>
+            drawCheckbox(ctx, theme, checked, 0, 0, 40, 34, false, 20, 17, 16, "center", "square", false, disabled);
+
+        draw(true);
+        expect(ctx.fillStyle).toBe(checked ? theme.colorPromptDisabled : theme.colorFillStrongDisabled);
+        expect(ctx.strokeStyle).toBe(checked ? theme.colorTextWhite : theme.colorBorderDividerWeak);
+        expect(ctx.globalAlpha).toBe(1);
+
+        draw();
+        expect(ctx.fillStyle).toBe(checked ? theme.colorPromptHover : theme.colorBgGray);
+        expect(ctx.strokeStyle).toBe(checked ? theme.colorTextWhite : theme.colorPromptHover);
+    });
+
+    it.each([undefined, 20])("draws the indeterminate palette with hoverX %s", hoverX => {
+        const theme = mergeAndRealizeTheme(getDataEditorTheme(), {
+            colorBgGray: "#151515",
+            colorBorderDividerWeak: "#252525",
+            colorPromptNormal: "#353535",
+        });
+        const ctx = document.createElement("canvas").getContext("2d")!;
+        const fills: (typeof ctx.fillStyle)[] = [];
+        vi.spyOn(ctx, "fill").mockImplementation(() => { fills.push(ctx.fillStyle); });
+        const stroke = vi.spyOn(ctx, "stroke");
+
+        drawCheckbox(ctx, theme, BooleanIndeterminate, 0, 0, 40, 34, false, hoverX, 17, 16);
+
+        expect(fills).toEqual([theme.colorBgGray, theme.colorPromptNormal]);
+        expect(stroke).toHaveBeenCalledTimes(1);
+        expect(ctx.strokeStyle).toBe(theme.colorBorderDividerWeak);
+        expect(ctx.lineWidth).toBe(1);
+    });
+
     it("does not expose indeterminate inner size as a css variable", () => {
         const cssStyle = makeCSSStyle(getDataEditorTheme());
 

@@ -350,7 +350,9 @@ function drawMarkerRowCell(args: DrawArgs<MarkerCell>, cell: MarkerCell) {
                         hoverY,
                         size ?? theme.checkboxMaxSize,
                         "left", // 源码为center
-                        checkboxStyle
+                        checkboxStyle,
+                        false,
+                        disabled
                     );
                 } else if (type === "expand") {
                     contentBounds = drawExpand(fnItem, itemWidth);

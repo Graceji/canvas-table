@@ -18,7 +18,8 @@ export function drawCheckbox(
     maxSize: number | undefined = undefined,
     alignment: BaseGridCell["contentAlign"] = "center",
     style: "circle" | "square" = "square",
-    border: boolean = false
+    border: boolean = false,
+    disabled: boolean = false
 ) {
     const centerY = Math.floor(y + height / 2);
     const rectBordRadius = style === "circle" ? 10_000 : (theme.checkboxBorderRadius ?? theme.roundingRadius ?? 1);
@@ -45,7 +46,9 @@ export function drawCheckbox(
                 checkBoxWidth *= 0.8;
             }
 
-            ctx.fillStyle = highlighted ? theme.accentColor : theme.checkboxActiveBg;
+            const activeBg = highlighted ? theme.accentColor : theme.checkboxActiveBg;
+            const stateBg = disabled ? theme.colorPromptDisabled : hovered ? theme.colorPromptHover : undefined;
+            ctx.fillStyle = stateBg ?? activeBg;
             ctx.fill();
 
             ctx.beginPath();
@@ -62,11 +65,17 @@ export function drawCheckbox(
                 centerY - checkBoxHalfWidth + checkBoxWidth / 3.25
             );
 
-            ctx.strokeStyle = theme.checkboxInnerColor;
+            const markColor = disabled || hovered ? theme.colorTextWhite : undefined;
+            ctx.strokeStyle = markColor ?? theme.checkboxInnerColor;
             ctx.lineJoin = "miter";
             ctx.lineCap = "butt";
             ctx.lineWidth = 2;
+            const previousAlpha = ctx.globalAlpha;
+            if (disabled && theme.colorPromptDisabled !== undefined) {
+                ctx.globalAlpha *= 0.75;
+            }
             ctx.stroke();
+            ctx.globalAlpha = previousAlpha;
             break;
         }
 
@@ -82,30 +91,45 @@ export function drawCheckbox(
                 rectBordRadius
             );
 
-            ctx.fillStyle = hovered ? theme.checkboxActiveBg : theme.checkboxBg;
+            const legacyBg = hovered ? theme.checkboxActiveBg : theme.checkboxBg;
+            const background = disabled ? theme.colorFillStrongDisabled : theme.colorBgGray;
+            ctx.fillStyle = background ?? legacyBg;
             ctx.fill();
 
-            if (border === true) {
+            let borderColor = theme.colorBorderRegular;
+            if (disabled) {
+                borderColor = theme.colorBorderDividerWeak ?? borderColor;
+            } else if (hovered) {
+                borderColor = theme.colorPromptHover ?? borderColor;
+            }
+            if (border || borderColor !== undefined) {
                 ctx.lineWidth = 1;
-                ctx.strokeStyle = hovered ? theme.textDark : theme.textMedium;
+                ctx.strokeStyle = borderColor ?? (hovered ? theme.textDark : theme.textMedium);
                 ctx.stroke();
             }
             break;
         }
 
         case BooleanIndeterminate: {
+            const borderColor = disabled ? undefined : theme.colorBorderDividerWeak;
+            const inset = borderColor === undefined ? 0 : 0.5;
             ctx.beginPath();
             roundedRect(
                 ctx,
-                posX - checkBoxWidth / 2,
-                centerY - checkBoxWidth / 2,
-                checkBoxWidth,
-                checkBoxWidth,
+                posX - checkBoxWidth / 2 + inset,
+                centerY - checkBoxWidth / 2 + inset,
+                checkBoxWidth - 2 * inset,
+                checkBoxWidth - 2 * inset,
                 rectBordRadius
             );
 
-            ctx.fillStyle = theme.checkboxBg;
+            ctx.fillStyle = disabled ? theme.checkboxBg : theme.colorBgGray ?? theme.checkboxBg;
             ctx.fill();
+            if (borderColor !== undefined) {
+                ctx.lineWidth = 1;
+                ctx.strokeStyle = borderColor;
+                ctx.stroke();
+            }
 
             const innerSize = theme.checkboxIndeterminateInnerSize;
             const innerSizeHalf = innerSize / 2;
@@ -119,7 +143,7 @@ export function drawCheckbox(
                 innerSize,
                 theme.checkboxIndeterminateInnerBorderRadius ?? 1
             );
-            ctx.fillStyle = theme.checkboxActiveBg;
+            ctx.fillStyle = disabled ? theme.checkboxActiveBg : theme.colorPromptNormal ?? theme.checkboxActiveBg;
             ctx.fill();
 
             break;

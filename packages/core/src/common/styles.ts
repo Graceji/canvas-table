@@ -141,6 +141,14 @@ export interface Theme {
     checkboxBg: string;
     checkboxActiveBg: string;
     checkboxInnerColor: string;
+    colorBgGray?: string;
+    colorBorderRegular?: string;
+    colorPromptNormal?: string;
+    colorPromptHover?: string;
+    colorTextWhite?: string;
+    colorFillStrongDisabled?: string;
+    colorBorderDividerWeak?: string;
+    colorPromptDisabled?: string;
     accentMask: string;
     bgCellAccent: string;
 }

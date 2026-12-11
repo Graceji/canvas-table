@@ -112,7 +112,11 @@ function drawBoolean(
 
     // Don't set the global alpha unnecessarily
     let shouldRestoreAlpha = false;
-    if (hoverEffectIntensity > 0) {
+    const disabledFill = data === true ? theme.colorPromptDisabled : theme.colorFillStrongDisabled;
+    const stateHasColor = canEdit
+        ? (data === false || data === BooleanIndeterminate) && theme.colorBgGray !== undefined
+        : data !== BooleanIndeterminate && disabledFill !== undefined;
+    if (hoverEffectIntensity > 0 && !stateHasColor) {
         let alpha = canEdit ? 1 - hoverEffectIntensity + hoverEffectIntensity * hoverAmount : 0.4;
         if (data === BooleanEmpty) {
             alpha *= hoverAmount;
@@ -127,7 +131,9 @@ function drawBoolean(
         }
     }
 
-    drawCheckbox(ctx, theme, data, x, y, w, h, highlighted, hoverX, hoverY, maxSize, contentAlign);
+    drawCheckbox(
+        ctx, theme, data, x, y, w, h, highlighted, hoverX, hoverY, maxSize, contentAlign, "square", false, !canEdit
+    );
 
     if (shouldRestoreAlpha) {
         ctx.globalAlpha = 1;

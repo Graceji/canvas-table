@@ -699,8 +699,8 @@ function drawHeaderInner(
             width,
             height,
             false,
-            undefined,
-            undefined,
+            isHovered ? posX : undefined,
+            isHovered ? posY : undefined,
             markerTheme.checkboxMaxSize,
             "center",
             c.rowMarker
